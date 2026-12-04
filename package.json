@@ -79,7 +79,7 @@
     "ai": "^7.0.186",
     "drizzle-orm": "^0.45.4",
     "jsonwebtoken": "^9.0.3",
-    "postgres": "^3.4.9",
+    "postgres": "^3.4.10",
     "runed": "^0.38.0",
     "sharp": "^0.35.6",
     "slugify": "^1.6.9",
