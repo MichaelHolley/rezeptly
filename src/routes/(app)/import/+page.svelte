@@ -41,7 +41,17 @@
 		isDragOver = false;
 		runImport(e.dataTransfer?.files?.[0]);
 	};
+
+	const handlePaste = (e: ClipboardEvent) => {
+		if (!data.features.imageImport) return;
+		const file = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith('image/'));
+		if (!file) return;
+		e.preventDefault();
+		runImport(file);
+	};
 </script>
+
+<svelte:window onpaste={handlePaste} />
 
 <svelte:head>
 	<title>rezeptly | Import</title>
@@ -88,7 +98,7 @@
 					<SparklesIcon class="size-4" />
 					Import from image
 				</span>
-				<span class="text-xs text-zinc-400">Click or drag & drop</span>
+				<span class="text-xs text-zinc-400">Click, drag & drop, or paste</span>
 			{/if}
 		</button>
 
