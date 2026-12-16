@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { setRecipePublished } from '#lib/api/recipes.remote.js';
+	import { setRecipePublished } from '#lib/api/recipes/recipes.remote.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { reportError } from '#lib/shared/toast.js';

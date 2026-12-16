@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { editIngredient, getRecipeBySlug, removeIngredient } from '#lib/api/recipes.remote.js';
+	import { editIngredient, removeIngredient } from '#lib/api/ingredients/ingredients.remote.js';
+	import { getRecipeBySlug } from '#lib/api/recipes/recipes.remote.js';
 	import FieldIssues from '#lib/components/common/FieldIssues.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';

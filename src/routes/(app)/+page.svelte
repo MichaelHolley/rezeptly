@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getRecipesMetadata } from '#lib/api/recipes.remote.js';
+	import { getRecipesMetadata } from '#lib/api/recipes/recipes.remote.js';
 	import ErrorComponent from '#lib/components/common/ErrorComponent.svelte';
 	import RecipeListComponent from '#lib/components/recipes/RecipeListComponent.svelte';
 </script>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { login } from '#lib/api/auth.remote.js';
+	import { login } from '#lib/api/auth/auth.remote.js';
 	import RezeptlyHeader from '#lib/components/common/navigation/RezeptlyHeaderComponent.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';

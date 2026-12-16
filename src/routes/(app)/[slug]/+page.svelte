@@ -5,9 +5,9 @@
 	import {
 		deleteRecipeImage,
 		generateRecipeImage,
-		getRecipeBySlug,
 		uploadRecipeImage
-	} from '#lib/api/recipes.remote.js';
+	} from '#lib/api/images/images.remote.js';
+	import { getRecipeBySlug } from '#lib/api/recipes/recipes.remote.js';
 	import ImagePlaceholderComponent from '#lib/components/common/ImagePlaceholderComponent.svelte';
 	import BreadcrumbComponent from '#lib/components/common/navigation/BreadcrumbComponent.svelte';
 	import IngredientsListComponent from '#lib/components/ingredients/IngredientsList.svelte';

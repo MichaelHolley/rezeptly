@@ -33,8 +33,25 @@ export default ts.config(
 			// TODO: revisit later to see if we can enable this rule
 			// https://github.com/sveltejs/eslint-plugin-svelte/issues/1353
 			'svelte/no-navigation-without-resolve': 'off',
-			'no-nested-ternary': 'error'
+			'no-nested-ternary': 'error',
+			'no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						{
+							name: '$app/server',
+							importNames: ['form', 'command'],
+							message:
+								'Use adminForm/adminCommand from #lib/server/auth/permissions.js so every mutation checks write access.'
+						}
+					]
+				}
+			]
 		}
+	},
+	{
+		files: ['src/lib/server/auth/permissions.ts', 'src/lib/api/auth/auth.remote.ts'],
+		rules: { 'no-restricted-imports': 'off' }
 	},
 	{
 		files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],

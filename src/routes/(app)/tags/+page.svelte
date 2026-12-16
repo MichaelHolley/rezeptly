@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getManagedTags } from '#lib/api/tags.remote.js';
+	import { getManagedTags } from '#lib/api/tags/tags.remote.js';
 	import ErrorComponent from '#lib/components/common/ErrorComponent.svelte';
 	import BreadcrumbComponent from '#lib/components/common/navigation/BreadcrumbComponent.svelte';
 	import CreateTagFormComponent from '#lib/components/tags/CreateTagFormComponent.svelte';

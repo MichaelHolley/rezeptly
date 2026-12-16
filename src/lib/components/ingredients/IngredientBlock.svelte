@@ -3,7 +3,7 @@
 		addIngredient,
 		removeIngredientSection,
 		renameIngredientSection
-	} from '#lib/api/recipes.remote.js';
+	} from '#lib/api/ingredients/ingredients.remote.js';
 	import FieldIssues from '#lib/components/common/FieldIssues.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
