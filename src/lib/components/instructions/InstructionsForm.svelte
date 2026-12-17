@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { updateInstructions } from '#lib/api/recipes.remote.js';
+	import { updateInstructions } from '#lib/api/instructions/instructions.remote.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';

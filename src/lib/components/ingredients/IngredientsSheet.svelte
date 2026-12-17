@@ -1,10 +1,9 @@
 <script lang="ts">
 	import {
 		addIngredientSection,
-		getRecipeBySlug,
-		reorderIngredientHierarchy,
-		updateRecipePortions
-	} from '#lib/api/recipes.remote.js';
+		reorderIngredientHierarchy
+	} from '#lib/api/ingredients/ingredients.remote.js';
+	import { getRecipeBySlug, updateRecipePortions } from '#lib/api/recipes/recipes.remote.js';
 	import FieldIssues from '#lib/components/common/FieldIssues.svelte';
 	import NumberStepper from '#lib/components/common/NumberStepper.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';

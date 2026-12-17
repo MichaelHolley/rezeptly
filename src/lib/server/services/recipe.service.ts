@@ -149,6 +149,16 @@ export const getRecipeById = async (
 	return toRecipeWithDetails(result);
 };
 
+export const getRecipeSlug = async (id: RecipeId): Promise<string> => {
+	const [recipe] = await db.select({ slug: recipes.slug }).from(recipes).where(eq(recipes.id, id));
+
+	if (!recipe) {
+		error(404, `Recipe with ID ${id} not found`, { code: 'NOT_FOUND' });
+	}
+
+	return recipe.slug;
+};
+
 export const getRecipeBySlug = async (
 	slug: string,
 	options?: ReadOptions

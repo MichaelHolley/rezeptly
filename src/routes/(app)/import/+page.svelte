@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { importRecipeFromImage } from '#lib/api/recipes.remote.js';
+	import { importRecipeFromImage } from '#lib/api/recipes/recipes.remote.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import BreadcrumbComponent from '#lib/components/common/navigation/BreadcrumbComponent.svelte';
 	import { toAppError } from '#lib/shared/error.js';

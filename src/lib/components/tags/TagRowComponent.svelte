@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { updateTag } from '#lib/api/tags.remote.js';
+	import { updateTag } from '#lib/api/tags/tags.remote.js';
 	import FieldIssues from '#lib/components/common/FieldIssues.svelte';
 	import SingleSelectComponent from '#lib/components/common/SingleSelectComponent.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';

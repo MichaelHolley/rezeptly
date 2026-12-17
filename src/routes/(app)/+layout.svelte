@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { logout } from '#lib/api/auth.remote.js';
-	import { getAvailableTags } from '#lib/api/recipes.remote.js';
+	import { logout } from '#lib/api/auth/auth.remote.js';
+	import { getAvailableTags } from '#lib/api/tags/tags.remote.js';
 	import RezeptlyHeader from '#lib/components/common/navigation/RezeptlyHeaderComponent.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';

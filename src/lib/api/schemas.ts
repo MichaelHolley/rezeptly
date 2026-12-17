@@ -1,5 +1,6 @@
 import { COURSES } from '#lib/shared/course.js';
 import { durationMinutesSchema } from '#lib/shared/duration.js';
+import { tagCategoryEnum } from '#lib/server/db/schema.js';
 import { z } from 'zod';
 
 const idSchema = z
@@ -31,3 +32,9 @@ export const recipeDetailsSchema = z.object({
 	course: z.enum(COURSES).optional(),
 	durationMinutes: durationMinutesSchema.optional()
 });
+
+export const ingredientNameSchema = z.string().trim().min(1, 'Name is required');
+export const ingredientSectionNameSchema = z.string().trim().min(1, 'Section name is required');
+
+export const tagNameSchema = z.string().trim().min(1, 'Name is required');
+export const tagCategorySchema = z.enum(tagCategoryEnum.enumValues);

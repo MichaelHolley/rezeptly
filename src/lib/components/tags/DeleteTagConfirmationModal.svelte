@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { deleteTag } from '#lib/api/tags.remote.js';
+	import { deleteTag } from '#lib/api/tags/tags.remote.js';
 	import SingleSelectComponent from '#lib/components/common/SingleSelectComponent.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';

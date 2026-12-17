@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { suggestRecipeTags, updateRecipeDetails } from '#lib/api/recipes.remote.js';
+	import { suggestRecipeTags, updateRecipeDetails } from '#lib/api/recipes/recipes.remote.js';
 	import FieldIssues from '#lib/components/common/FieldIssues.svelte';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import SingleSelectComponent from '#lib/components/common/SingleSelectComponent.svelte';

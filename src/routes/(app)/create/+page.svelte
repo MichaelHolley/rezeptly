@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { createRecipe } from '#lib/api/recipes.remote.js';
+	import { createRecipe } from '#lib/api/recipes/recipes.remote.js';
 	import FieldIssues from '#lib/components/common/FieldIssues.svelte';
 	import BreadcrumbComponent from '#lib/components/common/navigation/BreadcrumbComponent.svelte';
 	import SingleSelectComponent from '#lib/components/common/SingleSelectComponent.svelte';

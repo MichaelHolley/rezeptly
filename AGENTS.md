@@ -12,7 +12,8 @@ Commands and Scripts are defined in the `package.json` file. Prefer scripts over
 - **UI Library**: svelte-shadcn provides most of the shadcn components, stored in `src/lib/components/ui/`. Prefer these over building custom components.
 - **Styling**: Tailwind CSS (v4) with `clsx` and `tailwind-merge` for dynamic classes.
 - **Database**: Use Drizzle ORM with transactions for multi-step operations. Use `pnpm db:push` for rapid prototyping and `pnpm db:generate --name <DescriptiveName>` for production migrations. Migration files must be generated with a descriptive name. Hand-edits require approval.
-- **Services**: Keep business logic in `#lib/server/services/`, database queries in services not routes, and blob/file side effects in services too.
+- **Services**: `#lib/server/services/*.service.ts` hold the shared building blocks: database queries, blob/file side effects and AI calls. Keep them out of routes.
+- **Actions**: A remote function whose work is more than one service call gets an action in `#lib/server/actions/<domain>/<function-name>.ts`, one per file, typed with its schema's input type. It returns what the remote function needs to refresh or redirect.
 - **Architecture**: Keep routes and remote functions thin; put validation at the boundary and refresh remote queries after mutations.
 - **Cron jobs**: Background jobs live in `src/routes/api/cron/` and are scheduled in `vercel.json`.
 - **Comments**: Minimal comments; code should be self-documenting
@@ -22,7 +23,7 @@ Commands and Scripts are defined in the `package.json` file. Prefer scripts over
 - **`(app)` scope**: All authenticated routes live in `src/routes/(app)/`. Put new authenticated routes there.
 - **Protected routes**: Add the pathname to `protectedRoutes` in `src/hooks.server.ts`. The `handleAuth` hook redirects unauthenticated visitors to `/auth?returnTo=…` before any load runs — do not re-check auth in a `+page.server.ts`.
 - **Shared route data**: `src/routes/(app)/+layout.server.ts` supplies `features` to every route in the scope. Pages inherit it through `data`, so a `+page.server.ts` that only re-exposes the same value is redundant.
-- **Write permission**: Enforce per mutation with `userCanWrite()` in the remote function. The hook checks authentication, not role.
+- **Write permission**: Build every mutation with `adminForm` / `adminCommand` and every admin-only read with `adminQuery` from `#lib/server/auth/permissions.ts`. ESLint bans `form` and `command` from `$app/server` elsewhere; only `#lib/api/auth/` (login, logout) is exempt. The hook checks authentication, not role.
 
 ## Documentation
 
@@ -37,12 +38,13 @@ Commands and Scripts are defined in the `package.json` file. Prefer scripts over
 
 ## Remote Functions Pattern
 
-- **Location**: Define in `#lib/api/*.remote.ts` files
-- **Validation**: All remote functions use Zod schemas for input validation
-- **Shared Schemas**: `#lib/api/schemas.ts` holds schemas used by more than one remote function — entity ids (`recipeIdSchema`, `ingredientIdSchema`, `tagIdSchema`) and repeated field groups (`recipeDetailsSchema`). Reuse these rather than redefining them, and add new shared definitions there.
+- **Location**: One folder per domain in `#lib/api/<domain>/`, holding `<domain>.remote.ts` and the schemas of its functions.
+- **Thin**: A remote function validates, calls one service or action, then refreshes queries or redirects. Logic lives in services and actions.
+- **Schemas**: Each remote function's input schema lives in `<function-name>.schema.ts` next to the remote file; `.remote.ts` files may only export remote functions. A function whose whole input is a shared schema uses it directly.
+- **Shared Schemas**: `#lib/api/schemas.ts` holds schemas used by more than one remote function — entity ids (`recipeIdSchema`, `ingredientIdSchema`, `tagIdSchema`), field schemas (`ingredientNameSchema`, `tagNameSchema`) and repeated field groups (`recipeDetailsSchema`). Reuse these rather than redefining them, and add new shared definitions there.
 - **Entity Ids**: The id schemas parse to branded types (`RecipeId`, `IngredientId`, `TagId`, re-exported from `#lib/server/types`). Type service parameters with the brand, not `number`, so a mismatched id fails to compile. Inputs stay unbranded, so callers still pass plain numbers and form strings.
 - **Usage in Components**: Import and call with `.enhance()` for forms or directly for commands/queries
-- **Refreshing Data**: Call `.refresh()` on queries after mutations to update UI
+- **Refreshing Data**: Call `.refresh()` on queries after mutations to update UI; `refreshRecipe(recipeId)` refreshes a recipe page.
 
 ## AI Schemas
 
@@ -60,7 +62,7 @@ Test behavior that can break **silently**: auth and redirects, validation at the
 - **Unit**: Pure logic in the categories above.
 - **Component**: Only for logic e2e doesn't reach: state transitions, bounds, submitted form values. Markup, prop pass-through and framework behavior (`bind:value`, `$state` assignment) are covered by the type checker and the framework.
 - **AI features**: Leave untested — real calls cost money and turn flaky.
-- **Services**: `*.service.ts` files stay untested — e2e covers them. Pure helpers in `services/util/` are unit-tested.
+- **Services and actions**: `*.service.ts` files and `#lib/server/actions/` stay untested — e2e covers them. Pure helpers in `services/util/` are unit-tested.
 - **Removals**: Removing a feature removes or updates its tests. Deleted behavior needs no regression test.
 
 ## Feedback Loop
