@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import type { RecipeWithDetails, Tag } from '#lib/server/types.js';
 	import { COURSE_LABELS } from '#lib/shared/course.js';
@@ -7,6 +8,7 @@
 	import { PermissionsStore } from '#lib/store/roles.svelte.js';
 	import { viewTransition } from '#lib/utils.js';
 	import CheckIcon from '@lucide/svelte/icons/check';
+	import ChefHatIcon from '@lucide/svelte/icons/chef-hat';
 	import ClockIcon from '@lucide/svelte/icons/clock';
 	import PenIcon from '@lucide/svelte/icons/pen';
 	import Share2Icon from '@lucide/svelte/icons/share-2';
@@ -97,7 +99,16 @@
 			</div>
 		{/if}
 
-		<div class="mt-4 flex flex-row gap-2">
+		<div class="mt-4 flex flex-row flex-wrap gap-2">
+			{#if recipe.instructions.length > 0}
+				<Button
+					href={resolve('/[slug]/cook', { slug: recipe.slug })}
+					class="bg-orange-500 hover:bg-orange-600"
+				>
+					<ChefHatIcon />
+					Start cooking
+				</Button>
+			{/if}
 			<Button onclick={toggleFavorite} variant="outline" title="Toggle Favorite">
 				{#if favorites.current.includes(recipe.id)}
 					<StarIcon class="fill-yellow-400 text-yellow-400" />
