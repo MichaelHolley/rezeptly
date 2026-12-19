@@ -6,6 +6,7 @@
 	import CookingStep from '#lib/components/cooking/CookingStep.svelte';
 	import IngredientChecklist from '#lib/components/cooking/IngredientChecklist.svelte';
 	import { chime, keepScreenAwake, unlockChime } from '#lib/components/cooking/kitchen-alerts.js';
+	import { clampStep, parseStepParam, stepLabel } from '#lib/components/cooking/steps.js';
 	import TimerTray from '#lib/components/cooking/TimerTray.svelte';
 	import { CookingTimers, type CookingTimer } from '#lib/components/cooking/timers.svelte.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -14,7 +15,7 @@
 	import ListChecksIcon from '@lucide/svelte/icons/list-checks';
 	import UsersIcon from '@lucide/svelte/icons/users';
 	import XIcon from '@lucide/svelte/icons/x';
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { fly } from 'svelte/transition';
@@ -25,9 +26,9 @@
 	const steps = $derived(recipe.instructions);
 	const recipeHref = $derived(resolve('/(app)/[slug]', { slug: recipe.slug }));
 
-	const clampStep = (index: number) => Math.min(Math.max(index, 0), Math.max(steps.length - 1, 0));
-
-	let stepIndex = $state(clampStep(Number(page.url.searchParams.get('step') ?? 1) - 1 || 0));
+	let stepIndex = $state(
+		untrack(() => parseStepParam(page.url.searchParams.get('step'), steps.length))
+	);
 	let direction = $state(1);
 	let ingredientsOpen = $state(false);
 	let announcement = $state('');
@@ -45,7 +46,7 @@
 	$effect(() => keepScreenAwake());
 
 	const goTo = (index: number) => {
-		const next = clampStep(index);
+		const next = clampStep(index, steps.length);
 		if (next === stepIndex) return;
 
 		direction = next > stepIndex ? 1 : -1;
@@ -56,7 +57,7 @@
 		void goto(url, { state: {}, shallow: true, replace: true });
 	};
 
-	const stepLabel = (index: number) => steps[index]?.heading ?? `Step ${index + 1}`;
+	const labelFor = (index: number) => stepLabel(steps[index]?.heading, index);
 
 	const startTimer = (minutes: number) => {
 		unlockChime();
@@ -64,7 +65,7 @@
 			key: String(steps[stepIndex].id),
 			seconds: minutes * 60,
 			stepIndex,
-			label: stepLabel(stepIndex)
+			label: labelFor(stepIndex)
 		});
 	};
 
@@ -178,7 +179,7 @@
 							<button
 								type="button"
 								onclick={() => goTo(index)}
-								aria-label="Go to {stepLabel(index)}"
+								aria-label="Go to {labelFor(index)}"
 								aria-current={index === stepIndex ? 'step' : undefined}
 								class="group block w-full py-3 focus-visible:outline-none"
 							>
