@@ -294,9 +294,10 @@ function detailsState(recipe: RecipeWithDetails): AssistantDetailsState {
 }
 
 function instructionState(recipe: RecipeWithDetails): AssistantInstruction[] {
-	return recipe.instructions.map(({ heading, instructions }) => ({
+	return recipe.instructions.map(({ heading, instructions, timerMinutes }) => ({
 		heading: heading?.trim() || null,
-		instructions
+		instructions,
+		timerMinutes
 	}));
 }
 

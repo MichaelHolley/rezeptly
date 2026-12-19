@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { parseInstruction } from '#lib/components/instructions/parse-instruction.js';
 	import type { Instruction } from '#lib/server/types.js';
-	import { splitDurations } from './parse-durations';
-	import TimerChip from './TimerChip.svelte';
+	import StepTimer from './StepTimer.svelte';
 	import type { CookingTimers } from './timers.svelte';
 
 	type Props = {
@@ -10,24 +9,12 @@
 		stepIndex: number;
 		stepCount: number;
 		timers: CookingTimers;
-		onStartTimer: (timer: { key: string; seconds: number }) => void;
+		onStartTimer: (minutes: number) => void;
 	};
 	const { instr, stepIndex, stepCount, timers, onStartTimer }: Props = $props();
 
 	const blocks = $derived(parseInstruction(instr.instructions));
 </script>
-
-{#snippet richText(text: string, path: string)}
-	{#each splitDurations(text) as segment, index (index)}
-		{#if segment.type === 'text'}{segment.text}{:else}<TimerChip
-				{timers}
-				timerKey="{instr.id}:{path}:{index}"
-				text={segment.text}
-				onStart={() =>
-					onStartTimer({ key: `${instr.id}:${path}:${index}`, seconds: segment.seconds })}
-			/>{/if}
-	{/each}
-{/snippet}
 
 <article aria-labelledby="step-title-{instr.id}">
 	<p class="flex items-baseline gap-2 font-fraunces leading-none" aria-hidden="true">
@@ -50,11 +37,11 @@
 	>
 		{#each blocks as block, blockIndex (blockIndex)}
 			{#if block.type === 'prose'}
-				<p class="whitespace-pre-wrap">{@render richText(block.text, `${blockIndex}`)}</p>
+				<p class="whitespace-pre-wrap">{block.text}</p>
 			{:else if block.type === 'unordered-list'}
 				<ul class="ml-[1.1em] list-outside list-disc space-y-2 marker:text-zinc-300">
 					{#each block.items as item, itemIndex (itemIndex)}
-						<li>{@render richText(item.text, `${blockIndex}.${itemIndex}`)}</li>
+						<li>{item.text}</li>
 					{/each}
 				</ul>
 			{:else}
@@ -63,10 +50,22 @@
 					class="ml-[1.3em] list-outside list-decimal space-y-2 marker:font-sans marker:text-[0.7em] marker:text-zinc-400"
 				>
 					{#each block.items as item, itemIndex (itemIndex)}
-						<li>{@render richText(item.text, `${blockIndex}.${itemIndex}`)}</li>
+						<li>{item.text}</li>
 					{/each}
 				</ol>
 			{/if}
 		{/each}
 	</div>
+
+	{#if instr.timerMinutes}
+		{@const minutes = instr.timerMinutes}
+		<div class="mt-8">
+			<StepTimer
+				{timers}
+				timerKey={String(instr.id)}
+				{minutes}
+				onStart={() => onStartTimer(minutes)}
+			/>
+		</div>
+	{/if}
 </article>

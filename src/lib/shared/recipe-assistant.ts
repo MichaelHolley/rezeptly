@@ -92,7 +92,15 @@ export const assistantIngredientProposalSchema = z.object({
 
 export const assistantInstructionSchema = z.object({
 	heading: nullableTextSchema.describe('The heading of this step, or null when it has none'),
-	instructions: z.string().trim().min(1).describe('The text of this step')
+	instructions: z.string().trim().min(1).describe('The text of this step'),
+	timerMinutes: z
+		.int()
+		.min(1)
+		.max(1440)
+		.nullable()
+		.describe(
+			"Minutes for this step's cooking timer, or null when it has none. Keep the current value unless the writer asks to change it."
+		)
 });
 
 export const assistantInstructionProposalSchema = z.object({

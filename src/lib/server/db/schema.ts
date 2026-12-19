@@ -92,6 +92,7 @@ export const instructions = pgTable(
 		id: serial('id').primaryKey(),
 		heading: text('heading'),
 		instructions: text('instructions').notNull(),
+		timerMinutes: integer('timer_minutes'),
 		stepOrder: integer('step_order').notNull(),
 		recipeId: integer('recipe_id')
 			.notNull()

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatMinutes } from '#lib/components/cooking/clock.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
@@ -293,6 +294,9 @@
 													{#if step.heading}<strong
 															>{step.heading}:
 														</strong>{/if}{step.instructions}
+													{#if step.timerMinutes}<span class="text-zinc-500">
+															(timer: {formatMinutes(step.timerMinutes)})</span
+														>{/if}
 												</li>
 											{:else}
 												<li class="list-none italic text-zinc-500">Empty list</li>

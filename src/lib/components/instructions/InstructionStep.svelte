@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { Instruction } from '#lib/server/types.js';
+	import { formatMinutes } from '#lib/components/cooking/clock.js';
 	import CheckIcon from '@lucide/svelte/icons/check';
+	import TimerIcon from '@lucide/svelte/icons/timer';
 	import { parseInstruction } from './parse-instruction';
 
 	type Props = {
@@ -72,5 +74,11 @@
 				{/if}
 			{/each}
 		</div>
+		{#if instr.timerMinutes}
+			<p class="mt-3 flex items-center gap-1.5 text-sm text-zinc-500">
+				<TimerIcon class="size-4" aria-hidden="true" />
+				Timer: {formatMinutes(instr.timerMinutes)}
+			</p>
+		{/if}
 	</div>
 </div>

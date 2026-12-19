@@ -8,7 +8,12 @@ export const updateInstructions = adminForm(
 	async ({ recipeId, instructions }) => {
 		await instructionService.upsertInstructionsForRecipe(
 			recipeId,
-			instructions.map((item, i) => ({ ...item, stepOrder: i + 1, recipeId }))
+			instructions.map((item, i) => ({
+				...item,
+				timerMinutes: item.timerMinutes ?? null,
+				stepOrder: i + 1,
+				recipeId
+			}))
 		);
 		await refreshRecipe(recipeId);
 	}

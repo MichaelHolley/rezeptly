@@ -58,9 +58,14 @@
 
 	const stepLabel = (index: number) => steps[index]?.heading ?? `Step ${index + 1}`;
 
-	const startTimer = ({ key, seconds }: { key: string; seconds: number }) => {
+	const startTimer = (minutes: number) => {
 		unlockChime();
-		timers.start({ key, seconds, stepIndex, label: stepLabel(stepIndex) });
+		timers.start({
+			key: String(steps[stepIndex].id),
+			seconds: minutes * 60,
+			stepIndex,
+			label: stepLabel(stepIndex)
+		});
 	};
 
 	const toggleIngredient = (id: number) => {

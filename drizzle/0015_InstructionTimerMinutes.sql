@@ -1,0 +1,1 @@
+ALTER TABLE "instructions" ADD COLUMN "timer_minutes" integer;

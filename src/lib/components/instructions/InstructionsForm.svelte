@@ -9,12 +9,14 @@
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import ChevronUpIcon from '@lucide/svelte/icons/chevron-up';
 	import PlusIcon from '@lucide/svelte/icons/plus';
+	import TimerIcon from '@lucide/svelte/icons/timer';
 	import TrashIcon from '@lucide/svelte/icons/trash-2';
 	import { onMount } from 'svelte';
 
 	type Step = {
 		heading: string | null;
 		description: string;
+		timerMinutes: number | null;
 	};
 
 	const {
@@ -31,7 +33,7 @@
 		steps = getStepsFromRecipe();
 	});
 
-	const addStep = () => (steps = [...steps, { heading: '', description: '' }]);
+	const addStep = () => (steps = [...steps, { heading: '', description: '', timerMinutes: null }]);
 
 	const removeStep = (index: number) => {
 		steps = (steps as Step[]).filter((_, i) => i !== index);
@@ -54,7 +56,8 @@
 			.sort((a, b) => a.stepOrder - b.stepOrder)
 			.map((instruction) => ({
 				heading: instruction.heading,
-				description: instruction.instructions
+				description: instruction.instructions,
+				timerMinutes: instruction.timerMinutes
 			}));
 	};
 </script>
@@ -97,6 +100,19 @@
 						{...updateInstructions.fields.instructions[i].instructions.as('text')}
 						value={step.description}
 					/>
+					<label class="flex items-center gap-2 text-sm text-zinc-500">
+						<TimerIcon class="size-4" aria-hidden="true" />
+						Timer
+						<Input
+							{...updateInstructions.fields.instructions[i].timerMinutes.as('number')}
+							value={step.timerMinutes ?? ''}
+							min={1}
+							max={1440}
+							placeholder="None"
+							class="w-24"
+						/>
+						minutes
+					</label>
 				</div>
 				<div class="flex flex-col items-center justify-center gap-1">
 					<Button

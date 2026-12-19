@@ -1,7 +1,7 @@
 <script lang="ts">
 	import TimerIcon from '@lucide/svelte/icons/timer';
 	import XIcon from '@lucide/svelte/icons/x';
-	import { formatClock } from './parse-durations';
+	import { formatClock } from './clock';
 	import type { CookingTimers } from './timers.svelte';
 
 	type Props = {
