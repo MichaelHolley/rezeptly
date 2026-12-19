@@ -44,6 +44,25 @@ describe('CookingTimers', () => {
 		timers.destroy();
 	});
 
+	it('keeps counting a restored timer and reports every change', () => {
+		const onFinish = vi.fn();
+		const onChange = vi.fn();
+		const timers = new CookingTimers(onFinish, onChange);
+
+		timers.restore([
+			{ key: 'step-1', label: 'Step 1', stepIndex: 0, endsAt: Date.now() + 5_000, finished: false }
+		]);
+		expect(onChange).toHaveBeenLastCalledWith([expect.objectContaining({ finished: false })]);
+
+		vi.advanceTimersByTime(6_000);
+		expect(onFinish).toHaveBeenCalledOnce();
+		expect(onChange).toHaveBeenLastCalledWith([expect.objectContaining({ finished: true })]);
+
+		timers.dismiss('step-1');
+		expect(onChange).toHaveBeenLastCalledWith([]);
+		expect(vi.getTimerCount()).toBe(0);
+	});
+
 	it('removes a dismissed timer and stops ticking when none are left', () => {
 		const timers = new CookingTimers();
 
@@ -51,6 +70,19 @@ describe('CookingTimers', () => {
 		timers.dismiss('step-1');
 
 		expect(timers.list).toEqual([]);
+		expect(vi.getTimerCount()).toBe(0);
+	});
+
+	it('clears every timer and reports the empty list', () => {
+		const onChange = vi.fn();
+		const timers = new CookingTimers(undefined, onChange);
+
+		timers.start(timer);
+		timers.start({ ...timer, key: 'step-2' });
+		timers.clear();
+
+		expect(timers.list).toEqual([]);
+		expect(onChange).toHaveBeenLastCalledWith([]);
 		expect(vi.getTimerCount()).toBe(0);
 	});
 });

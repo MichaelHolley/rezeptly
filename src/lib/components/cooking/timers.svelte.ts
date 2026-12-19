@@ -14,9 +14,14 @@ export class CookingTimers {
 
 	#interval: ReturnType<typeof setInterval> | undefined;
 	#onFinish: (timer: CookingTimer) => void;
+	#onChange: (timers: CookingTimer[]) => void;
 
-	constructor(onFinish: (timer: CookingTimer) => void = () => {}) {
+	constructor(
+		onFinish: (timer: CookingTimer) => void = () => {},
+		onChange: (timers: CookingTimer[]) => void = () => {}
+	) {
 		this.#onFinish = onFinish;
+		this.#onChange = onChange;
 	}
 
 	get(key: string): CookingTimer | undefined {
@@ -35,11 +40,28 @@ export class CookingTimers {
 		this.list.push({ ...rest, endsAt: this.now + seconds * 1000, finished: false });
 
 		this.#interval ??= setInterval(() => this.#tick(), TICK_MS);
+		this.#onChange(this.list);
+	}
+
+	restore(timers: CookingTimer[]) {
+		this.now = Date.now();
+		this.list = timers;
+
+		if (timers.length > 0) this.#interval ??= setInterval(() => this.#tick(), TICK_MS);
+		this.#onChange(this.list);
 	}
 
 	dismiss(key: string) {
 		this.list = this.list.filter((timer) => timer.key !== key);
 		if (this.list.length === 0) this.destroy();
+
+		this.#onChange(this.list);
+	}
+
+	clear() {
+		this.list = [];
+		this.destroy();
+		this.#onChange(this.list);
 	}
 
 	destroy() {
@@ -55,6 +77,7 @@ export class CookingTimers {
 
 			timer.finished = true;
 			this.#onFinish(timer);
+			this.#onChange(this.list);
 		}
 	}
 }

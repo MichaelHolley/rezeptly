@@ -7,6 +7,7 @@
 	import IngredientChecklist from '#lib/components/cooking/IngredientChecklist.svelte';
 	import { chime, keepScreenAwake, unlockChime } from '#lib/components/cooking/kitchen-alerts.js';
 	import { clampStep, parseStepParam, stepLabel } from '#lib/components/cooking/steps.js';
+	import { loadTimers, saveTimers } from '#lib/components/cooking/timer-storage.js';
 	import TimerTray from '#lib/components/cooking/TimerTray.svelte';
 	import { CookingTimers, type CookingTimer } from '#lib/components/cooking/timers.svelte.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -15,7 +16,7 @@
 	import ListChecksIcon from '@lucide/svelte/icons/list-checks';
 	import UsersIcon from '@lucide/svelte/icons/users';
 	import XIcon from '@lucide/svelte/icons/x';
-	import { onDestroy, untrack } from 'svelte';
+	import { onDestroy, onMount, untrack } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { fly } from 'svelte/transition';
@@ -36,12 +37,29 @@
 
 	const isLastStep = $derived(stepIndex === steps.length - 1);
 
-	const timers = new CookingTimers((timer: CookingTimer) => {
-		chime();
-		announcement = `Time's up for ${timer.label}`;
+	const timers = new CookingTimers(
+		(timer: CookingTimer) => {
+			chime();
+			announcement = `Time's up for ${timer.label}`;
+		},
+		(list) => saveTimers(recipe.id, list)
+	);
+
+	onMount(() => {
+		timers.restore(
+			loadTimers(
+				recipe.id,
+				steps.map((step) => String(step.id))
+			)
+		);
 	});
 
 	onDestroy(() => timers.destroy());
+
+	/** After a reload the browser keeps audio muted until the next tap, so restored timers need one. */
+	const unlockRestoredChime = () => {
+		if (timers.list.some((timer) => !timer.finished)) unlockChime();
+	};
 
 	$effect(() => keepScreenAwake());
 
@@ -75,6 +93,7 @@
 	};
 
 	const handleKeydown = (event: KeyboardEvent) => {
+		unlockRestoredChime();
 		if (event.defaultPrevented || ingredientsOpen) return;
 		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 
@@ -105,7 +124,7 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<svelte:window onkeydown={handleKeydown} />
+<svelte:window onkeydown={handleKeydown} onclick={unlockRestoredChime} />
 
 {#snippet ingredientsHeading()}
 	<span class="flex items-baseline gap-3">
@@ -251,6 +270,7 @@
 					{#if isLastStep}
 						<Button
 							href={recipeHref}
+							onclick={() => timers.clear()}
 							class="h-14 flex-[2] rounded-xl text-base sm:ml-auto sm:max-w-80"
 						>
 							Finish cooking
