@@ -26,6 +26,7 @@ export const serializeDetail = (
 	instructions: recipe.instructions.map((i) => ({
 		heading: i.heading,
 		instructions: i.instructions,
+		timerMinutes: i.timerMinutes,
 		stepOrder: i.stepOrder
 	}))
 });

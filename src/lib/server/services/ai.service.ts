@@ -135,7 +135,13 @@ const extractionSchema = z.object({
 			z
 				.object({
 					heading: z.string().describe('The heading of the instruction section'),
-					instructions: z.string().describe('The description of the instruction section')
+					instructions: z.string().describe('The description of the instruction section'),
+					timerMinutes: z
+						.number()
+						.nullable()
+						.describe(
+							'Minutes for a cooking timer when this step states a waiting time, such as baking, simmering, resting or chilling. Use the main waiting time of the step and the lower bound of a range. Null when the step has no waiting time.'
+						)
 				})
 				.describe('One Section of the recipe instructions')
 		)

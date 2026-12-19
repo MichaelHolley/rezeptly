@@ -99,7 +99,7 @@ export const assistantInstructionSchema = z.object({
 		.max(1440)
 		.nullable()
 		.describe(
-			"Minutes for this step's cooking timer, or null when it has none. Keep the current value unless the writer asks to change it."
+			"Minutes for this step's cooking timer, or null when it has none. Keep the current value unless the writer asks to add, change or remove a timer."
 		)
 });
 

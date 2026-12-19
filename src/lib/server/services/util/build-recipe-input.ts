@@ -18,6 +18,7 @@ export type RecipeInput = {
 
 const MIN_PORTIONS = 1;
 const MAX_PORTIONS = 99;
+const MAX_TIMER_MINUTES = 1440;
 
 function snapToDurationBucket(minutes: number | null): number | null {
 	if (minutes == null || !Number.isFinite(minutes)) return null;
@@ -32,6 +33,13 @@ function clampPortions(portions: number | null): number | null {
 	if (portions < MIN_PORTIONS || portions > MAX_PORTIONS) return null;
 
 	return portions;
+}
+
+function normalizeTimerMinutes(minutes: number | null | undefined): number | null {
+	if (minutes == null || !Number.isFinite(minutes)) return null;
+
+	const rounded = Math.round(minutes);
+	return rounded >= 1 && rounded <= MAX_TIMER_MINUTES ? rounded : null;
 }
 
 function emptyToNull(value: string | null | undefined): string | null {
@@ -55,6 +63,19 @@ export function buildIngredientGroups(
 	return named.length || ungrouped.length ? [{ heading: null, items: ungrouped }, ...named] : [];
 }
 
+export function buildInstructions(
+	sections: ExtractedRecipeData['instructions']
+): RecipeInput['instructions'] {
+	return sections
+		.filter((section) => section.instructions?.trim())
+		.map((section, index) => ({
+			heading: emptyToNull(section.heading),
+			instructions: section.instructions.trim(),
+			timerMinutes: normalizeTimerMinutes(section.timerMinutes),
+			stepOrder: index + 1
+		}));
+}
+
 export function buildRecipeInput(extracted: ExtractedRecipeData, existingTags: Tag[]): RecipeInput {
 	return {
 		name: extracted.name?.trim() ?? '',
@@ -63,13 +84,7 @@ export function buildRecipeInput(extracted: ExtractedRecipeData, existingTags: T
 		durationMinutes: snapToDurationBucket(extracted.durationMinutes),
 		portions: clampPortions(extracted.portions),
 		ingredientGroups: buildIngredientGroups(extracted.ingredients),
-		instructions: extracted.instructions
-			.filter((section) => section.instructions?.trim())
-			.map((section, index) => ({
-				heading: emptyToNull(section.heading),
-				instructions: section.instructions.trim(),
-				stepOrder: index + 1
-			})),
+		instructions: buildInstructions(extracted.instructions),
 		tags: resolveTags(extracted.tags, existingTags)
 	};
 }
