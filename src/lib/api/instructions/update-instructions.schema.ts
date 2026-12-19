@@ -6,7 +6,8 @@ export const updateInstructionsSchema = z.object({
 	instructions: z.array(
 		z.object({
 			heading: z.string(),
-			instructions: z.string()
+			instructions: z.string(),
+			timerMinutes: z.int().min(1).max(1440).optional()
 		})
 	)
 });

@@ -104,7 +104,7 @@ export function registerGetRecipe(server: McpServer, baseUrl: string): void {
 		{
 			title: 'Get recipe',
 			description:
-				'Get a single recipe by its slug, including ordered ingredient groups and instructions.',
+				'Get a single recipe by its slug, including ordered ingredient groups and instructions with their optional timer in minutes.',
 			inputSchema: z.object({
 				slug: z
 					.string()

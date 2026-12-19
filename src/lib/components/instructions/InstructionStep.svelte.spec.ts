@@ -8,6 +8,7 @@ const instr: Instruction = {
 	id: 1,
 	heading: 'Prep',
 	instructions: 'Chop the onions',
+	timerMinutes: null,
 	stepOrder: 1,
 	recipeId: 1
 };

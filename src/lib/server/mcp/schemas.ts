@@ -33,6 +33,7 @@ export const recipeDetailSchema = recipeSummarySchema.extend({
 		z.object({
 			heading: z.string().nullable(),
 			instructions: z.string(),
+			timerMinutes: z.number().nullable(),
 			stepOrder: z.number()
 		})
 	)

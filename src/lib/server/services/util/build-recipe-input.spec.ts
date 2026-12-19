@@ -148,17 +148,37 @@ describe('buildRecipeInput', () => {
 				{
 					...emptyExtraction(),
 					instructions: [
-						{ heading: 'Prep', instructions: '  Chop onions  ' },
-						{ heading: 'Ignore', instructions: '   ' },
-						{ heading: '  ', instructions: 'Cook' }
+						{ heading: 'Prep', instructions: '  Chop onions  ', timerMinutes: null },
+						{ heading: 'Ignore', instructions: '   ', timerMinutes: null },
+						{ heading: '  ', instructions: 'Cook', timerMinutes: null }
 					]
 				},
 				[]
 			);
 			expect(result.instructions).toEqual([
-				{ heading: 'Prep', instructions: 'Chop onions', stepOrder: 1 },
-				{ heading: null, instructions: 'Cook', stepOrder: 2 }
+				{ heading: 'Prep', instructions: 'Chop onions', timerMinutes: null, stepOrder: 1 },
+				{ heading: null, instructions: 'Cook', timerMinutes: null, stepOrder: 2 }
 			]);
+		});
+
+		it.each([
+			[15, 15],
+			[7.6, 8],
+			[1440, 1440],
+			[0, null],
+			[-5, null],
+			[1441, null],
+			[Number.NaN, null],
+			[null, null]
+		])('should normalize a timer of %s minutes to %s', (timerMinutes, expected) => {
+			const result = buildRecipeInput(
+				{
+					...emptyExtraction(),
+					instructions: [{ heading: 'Bake', instructions: 'Bake the cake', timerMinutes }]
+				},
+				[]
+			);
+			expect(result.instructions[0].timerMinutes).toBe(expected);
 		});
 	});
 
