@@ -134,10 +134,10 @@ test('adds instruction steps', async ({ page }) => {
 	await createRecipe(page, name);
 
 	await page.getByTitle('Edit instructions').click();
-	await page.getByRole('button', { name: 'Add Step' }).click();
-	await page.getByPlaceholder('Short, descriptive heading').fill('Mix everything');
+	await page.getByRole('button', { name: 'Add the first step' }).click();
+	await page.getByPlaceholder('Heading (optional)').fill('Mix everything');
 	await page
-		.getByPlaceholder('Start by describing the step in detail...')
+		.getByPlaceholder('Describe what to do in this step.')
 		.fill('Put all ingredients in a bowl and stir.');
 	await page.getByRole('button', { name: 'Save' }).click();
 
