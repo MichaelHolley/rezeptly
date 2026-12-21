@@ -12,7 +12,7 @@
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import TimerIcon from '@lucide/svelte/icons/timer';
 	import TrashIcon from '@lucide/svelte/icons/trash-2';
-	import { tick, untrack } from 'svelte';
+	import { flushSync, untrack } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { slide } from 'svelte/transition';
@@ -52,22 +52,30 @@
 	const isSaving = $derived(!!updateInstructions.pending);
 	const duration = $derived(prefersReducedMotion.current ? 0 : 180);
 
-	const addStep = async () => {
+	const addStep = () => {
 		const id = nextId++;
 		steps.push({ id, heading: '', description: '', timerMinutes: null });
 
-		await tick();
+		flushSync();
 		headingInputs[id]?.focus();
 	};
 
-	const removeStep = (index: number) => {
+	/** Focus moves to the next step's remove button, or to "Add step" after the last one. */
+	const removeStep = (button: HTMLElement, index: number) => {
+		const nextRow = button.closest('li')?.nextElementSibling;
 		steps.splice(index, 1);
+
+		flushSync();
+		nextRow?.querySelector<HTMLElement>('button:last-of-type')?.focus();
 	};
 
-	const swap = (a: number, b: number) => {
-		if (b < 0 || b >= steps.length) return;
+	/** Moving a row in the DOM drops its focus, and the pressed button is disabled at either end. */
+	const moveStep = (button: HTMLButtonElement, from: number, to: number) => {
+		const opposite = to < from ? button.nextElementSibling : button.previousElementSibling;
+		[steps[from], steps[to]] = [steps[to], steps[from]];
 
-		[steps[a], steps[b]] = [steps[b], steps[a]];
+		flushSync();
+		(button.disabled ? (opposite as HTMLElement) : button).focus();
 	};
 
 	/** Steps are keyed by id, so each input keeps its own bound value instead of the form's value at its index. */
@@ -99,7 +107,7 @@
 			<li
 				class="group relative flex gap-4 pb-8 before:absolute before:top-0 before:bottom-0 before:left-4 before:w-px before:bg-zinc-200 sm:before:left-5"
 				animate:flip={{ duration }}
-				transition:slide={{ duration }}
+				in:slide={{ duration }}
 			>
 				<span
 					class={cn(
@@ -126,7 +134,7 @@
 							<Button
 								variant="ghost"
 								size="icon-sm"
-								onclick={() => swap(i, i - 1)}
+								onclick={(e) => moveStep(e.currentTarget as HTMLButtonElement, i, i - 1)}
 								disabled={i === 0 || isSaving}
 								title="Move step {i + 1} up"
 							>
@@ -135,7 +143,7 @@
 							<Button
 								variant="ghost"
 								size="icon-sm"
-								onclick={() => swap(i, i + 1)}
+								onclick={(e) => moveStep(e.currentTarget as HTMLButtonElement, i, i + 1)}
 								disabled={i === steps.length - 1 || isSaving}
 								title="Move step {i + 1} down"
 							>
@@ -145,7 +153,7 @@
 								variant="ghost"
 								size="icon-sm"
 								class="hover:bg-red-50 hover:text-destructive"
-								onclick={() => removeStep(i)}
+								onclick={(e) => removeStep(e.currentTarget, i)}
 								disabled={isSaving}
 								title="Remove step {i + 1}"
 							>
