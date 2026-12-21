@@ -214,7 +214,7 @@
 	</ol>
 
 	<div
-		class="sticky bottom-0 mt-8 flex flex-col-reverse gap-3 border-t border-zinc-200 bg-white/95 py-4 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between"
+		class="sticky bottom-0 z-20 mt-8 flex flex-col-reverse gap-3 border-t border-zinc-200 bg-white/95 py-4 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between"
 	>
 		<p class="text-sm text-zinc-500">
 			Start a line with <kbd class="rounded bg-zinc-100 px-1 font-sans">-</kbd> or
