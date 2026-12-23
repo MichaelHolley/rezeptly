@@ -18,7 +18,7 @@ rezeptly is a modern, web-based application designed to help you discover, organ
 
 - **Create & Manage Recipes:** Add, edit, and delete recipes with images.
 - **Detailed Instructions:** Structured, step-by-step instructions.
-- **Ingredient Lists:** Manage ingredients and scale by portions.
+- **Ingredient Lists:** Manage ingredients, grouped into sections.
 - **AI Import:** Extract recipes from a photo via AI.
 - **MCP Server:** Read-only access for AI clients (`list_recipes`, `get_recipe`, `list_tags`).
 
