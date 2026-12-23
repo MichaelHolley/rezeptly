@@ -18,6 +18,7 @@
 	import RecipeDetails from '#lib/components/recipes/RecipeDetailsComponent.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import { recipeJsonLdScript } from '#lib/shared/recipe-json-ld.js';
 	import { reportError } from '#lib/shared/toast.js';
 	import { PUBLIC_UPLOAD_ALLOWED_TYPES } from '$app/env/public';
 	import { PermissionsStore } from '#lib/store/roles.svelte.js';
@@ -129,6 +130,9 @@
 	{#if recipe.imageUrl}
 		<meta name="twitter:image" content={recipe.imageUrl} />
 	{/if}
+
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -- recipeJsonLdScript escapes `<` in recipe text -->
+	{@html recipeJsonLdScript(recipe, `${page.url.origin}/${recipe.slug}`)}
 </svelte:head>
 
 <svelte:boundary>
