@@ -1,24 +1,16 @@
 <script lang="ts">
-	import { cn } from '#lib/utils.js';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import XIcon from '@lucide/svelte/icons/x';
 	import * as InputGroup from '../ui/input-group/';
 
-	let {
-		searchTerm = $bindable(),
-		placeholder = 'Search...',
-		class: className
-	}: { searchTerm: string; placeholder?: string; class?: string } = $props();
+	let { searchTerm = $bindable() }: { searchTerm: string } = $props();
 </script>
 
-<InputGroup.Root class={cn('border-orange-500/50! bg-orange-500/3 ring-orange-500/20!', className)}>
+<InputGroup.Root class="border-orange-500/50! bg-orange-500/3 ring-orange-500/20!">
 	<InputGroup.Input
 		bind:value={searchTerm}
-		class={cn(
-			'text-neutral-600 placeholder:text-orange-500/60 focus-visible:ring-orange-500/20',
-			className
-		)}
-		{placeholder}
+		class="text-neutral-600 placeholder:text-orange-500/60 focus-visible:ring-orange-500/20"
+		placeholder="Search..."
 	/>
 	<InputGroup.Addon>
 		<SearchIcon class="stroke-orange-500/60" />

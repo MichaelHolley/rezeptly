@@ -23,9 +23,7 @@
 		<Empty.Media variant="icon" class="size-16">
 			<SoupIcon class="size-12 stroke-neutral-400" />
 		</Empty.Media>
-		<Empty.Title class="text-5xl">
-			<p class="text-4xl">Oops!</p>
-		</Empty.Title>
+		<Empty.Title class="text-4xl">Oops!</Empty.Title>
 		<Empty.Description class="mt-1 text-sm">
 			{parsedError.status}
 			{parsedError.code}

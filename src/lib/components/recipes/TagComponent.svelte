@@ -28,7 +28,7 @@
 		{@render children()}
 	</button>
 {:else}
-	<Badge variant="secondary" class={className} {@attach viewTransition(viewTransitionName)}>
+	<Badge variant="secondary" {@attach viewTransition(viewTransitionName)}>
 		{@render children()}
 	</Badge>
 {/if}

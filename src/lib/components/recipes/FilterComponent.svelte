@@ -79,7 +79,6 @@
 			options={courseOptions}
 			selected={course}
 			onchange={(v) => (course = v)}
-			clearable
 		/>
 		{#each tagsByCategory as { key, label, tags } (key)}
 			<MultiSelectComponent
@@ -87,7 +86,6 @@
 				options={tags.map((t) => ({ value: t.slug, label: t.name }))}
 				selected={getSelected(key)}
 				onchange={setters[key]}
-				clearable
 			/>
 		{/each}
 	</div>

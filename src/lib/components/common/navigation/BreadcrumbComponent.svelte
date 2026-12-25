@@ -3,10 +3,10 @@
 
 	type Breadcrumb = {
 		name: string;
-		href?: string;
+		href: string;
 	};
 
-	const { breadcrumbs }: { breadcrumbs?: Breadcrumb[] } = $props();
+	const { breadcrumbs }: { breadcrumbs: Breadcrumb[] } = $props();
 </script>
 
 <Breadcrumb.Root class="mb-4">
@@ -17,9 +17,7 @@
 		{#each breadcrumbs as crumb (crumb.name)}
 			<Breadcrumb.Separator />
 			<Breadcrumb.Item>
-				<Breadcrumb.Link href={crumb.href} class="max-w-xs">
-					<p class="truncate">{crumb.name}</p>
-				</Breadcrumb.Link>
+				<Breadcrumb.Link href={crumb.href} class="max-w-xs truncate">{crumb.name}</Breadcrumb.Link>
 			</Breadcrumb.Item>
 		{/each}
 	</Breadcrumb.List>
