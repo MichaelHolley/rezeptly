@@ -22,9 +22,10 @@ pnpm db:push           # apply schema
 Requires `db:start` and `db:push` first.
 
 ```bash
-pnpm db:seed              # interactive menu
-pnpm db:seed -- --clear   # clear + seed
-pnpm db:seed -- --seed    # seed, keep existing data
+pnpm db:seed                     # interactive menu
+pnpm db:seed -- --seed           # seed, keep existing data
+pnpm db:seed -- --clear          # clear only
+pnpm db:seed -- --clear --seed   # clear + seed
 ```
 
 ## Run

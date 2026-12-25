@@ -520,6 +520,7 @@ async function clearDatabase() {
 
 async function seed() {
 	console.log('🌱 Starting database seed...');
+	let createdCount = 0;
 
 	try {
 		await db.transaction(async (tx) => {
@@ -582,8 +583,15 @@ async function seed() {
 						portions: recipeData.portions,
 						publishedAt: isDraft ? null : new Date()
 					})
+					.onConflictDoNothing({ target: recipes.slug })
 					.returning();
 
+				if (!recipe) {
+					console.log(`   ℹ Recipe already exists: ${recipeData.name}`);
+					continue;
+				}
+
+				createdCount += 1;
 				console.log(`   ✓ Created recipe: ${recipe.name}${isDraft ? ' (draft)' : ''}`);
 
 				// Create ingredient groups
@@ -645,7 +653,7 @@ async function seed() {
 		});
 
 		console.log('\n✅ Database seeded successfully!');
-		console.log(`📊 Created ${sampleData.length} recipes with ingredients, instructions, and tags`);
+		console.log(`📊 Created ${createdCount} recipes with ingredients, instructions, and tags`);
 	} catch (error) {
 		console.error('\n❌ Error seeding database:', error);
 		throw error;
