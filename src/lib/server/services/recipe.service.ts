@@ -13,7 +13,7 @@ import type {
 	TagInput
 } from '../types';
 import type { RecipeCourse } from '#lib/shared/course.js';
-import { deleteImage, deleteUnreferencedImage } from './image.service';
+import { deleteUnreferencedImage } from './image.service';
 import {
 	groupIngredients,
 	type IngredientNameGroup,
@@ -333,6 +333,6 @@ export const deleteRecipe = async (id: RecipeId): Promise<void> => {
 
 	// Delete associated image from Vercel Blob
 	if (recipe.imageUrl) {
-		await deleteImage(recipe.imageUrl);
+		await deleteUnreferencedImage(recipe.imageUrl);
 	}
 };
