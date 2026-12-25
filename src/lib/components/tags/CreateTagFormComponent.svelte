@@ -26,7 +26,7 @@
 			errorMessage = toAppError(error).message;
 		}
 	})}
-	class={cn('flex flex-row items-start gap-2', className)}
+	class={cn('flex flex-row flex-wrap items-start gap-2', className)}
 >
 	<div class="form-group flex-1">
 		<Input
