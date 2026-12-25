@@ -20,8 +20,6 @@ export const logout = command(async () => {
 	const event = getRequestEvent();
 	deleteSessionTokenCookie(event);
 	event.locals.roles = [];
-
-	return { success: true };
 });
 
 export const login = form(loginSchema, async ({ password, returnTo }) => {

@@ -8,7 +8,6 @@ declare global {
 		interface Error {
 			message: string;
 			code: ErrorCode;
-			details?: unknown;
 		}
 		interface Locals {
 			roles: ROLE[];
