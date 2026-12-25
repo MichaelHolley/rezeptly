@@ -35,6 +35,8 @@
 	let open = $state(false);
 	let input = $state('');
 	let composer = $state<HTMLTextAreaElement | null>(null);
+	let keyboardInset = $state(0);
+	let visibleHeight = $state<number>();
 	const assistantRecipeId = untrack(() => recipeId);
 
 	const chat = new Chat<RecipeAssistantMessage>({
@@ -59,6 +61,30 @@
 	);
 	const generating = $derived(chat.status === 'submitted' || chat.status === 'streaming');
 	const composerDisabled = $derived(generating || pendingApprovals);
+
+	/** Mobile keyboards cover fixed elements, so keep the panel inside the visual viewport. */
+	$effect(() => {
+		const viewport = window.visualViewport;
+		if (!open || !viewport) return;
+
+		const update = () => {
+			const pinchZoomed = viewport.scale > 1.01;
+
+			keyboardInset = pinchZoomed
+				? 0
+				: Math.max(0, window.innerHeight - viewport.offsetTop - viewport.height);
+			visibleHeight = pinchZoomed ? undefined : viewport.height;
+		};
+
+		update();
+		viewport.addEventListener('resize', update);
+		viewport.addEventListener('scroll', update);
+
+		return () => {
+			viewport.removeEventListener('resize', update);
+			viewport.removeEventListener('scroll', update);
+		};
+	});
 
 	const examples = [
 		'Make the description more inviting.',
@@ -196,7 +222,9 @@
 		aria-label="Dismiss recipe assistant"
 	></button>
 	<aside
-		class="bg-background fixed inset-x-0 bottom-0 z-50 flex h-[85svh] flex-col rounded-t-2xl border shadow-2xl md:inset-y-20 md:right-6 md:left-auto md:h-auto md:w-[26rem] md:rounded-xl"
+		class="bg-background fixed inset-x-0 bottom-(--keyboard-inset) z-50 flex h-[min(85svh,var(--visible-height,85svh))] flex-col rounded-t-2xl border shadow-2xl md:inset-y-20 md:right-6 md:left-auto md:h-auto md:w-[26rem] md:rounded-xl"
+		style:--keyboard-inset="{keyboardInset}px"
+		style:--visible-height={visibleHeight === undefined ? undefined : `${visibleHeight}px`}
 		aria-label="Recipe assistant"
 	>
 		<header class="flex items-center gap-3 border-b px-4 py-3">

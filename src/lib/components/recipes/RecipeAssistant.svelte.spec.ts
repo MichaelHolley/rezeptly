@@ -43,4 +43,27 @@ describe('RecipeAssistant.svelte', () => {
 
 		await expect.element(page.getByPlaceholder('Ask about this recipe…')).not.toBeInTheDocument();
 	});
+
+	it.each([
+		['the keyboard open', 0],
+		['the keyboard open and the viewport panned', 120]
+	])('keeps the composer in the visible area with %s', async (_name, offsetTop) => {
+		const visibleHeight = 400;
+		await page.viewport(390, 844);
+		render(RecipeAssistant, { recipeId: 1, onApplied: vi.fn() });
+		await page.getByRole('button', { name: 'Open recipe assistant' }).click();
+		const composer = page.getByPlaceholder('Ask about this recipe…');
+		await expect.element(composer).toBeVisible();
+
+		const viewport = window.visualViewport!;
+		vi.spyOn(viewport, 'height', 'get').mockReturnValue(visibleHeight);
+		vi.spyOn(viewport, 'offsetTop', 'get').mockReturnValue(offsetTop);
+		viewport.dispatchEvent(new Event('resize'));
+
+		const panel = page.getByRole('complementary', { name: 'Recipe assistant' });
+		await expect
+			.poll(() => composer.element().getBoundingClientRect().bottom)
+			.toBeLessThanOrEqual(offsetTop + visibleHeight);
+		expect(panel.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(offsetTop);
+	});
 });
