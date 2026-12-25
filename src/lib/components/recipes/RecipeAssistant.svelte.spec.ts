@@ -23,9 +23,10 @@ describe('RecipeAssistant.svelte', () => {
 	});
 
 	it.each([
-		['Meta+.', '{Meta>}.{/Meta}'],
-		['Control+.', '{Control>}.{/Control}']
-	])('toggles the panel with %s and focuses the composer', async (_name, keys) => {
+		['Meta+.', 'the sheet', '{Meta>}.{/Meta}', 390],
+		['Control+.', 'the floating panel', '{Control>}.{/Control}', 1024]
+	])('%s toggles %s and focuses the composer', async (_name, _layout, keys, width) => {
+		await page.viewport(width, 844);
 		render(RecipeAssistant, { recipeId: 1, onApplied: vi.fn() });
 		const composer = page.getByPlaceholder('Ask about this recipe…');
 
@@ -60,10 +61,28 @@ describe('RecipeAssistant.svelte', () => {
 		vi.spyOn(viewport, 'offsetTop', 'get').mockReturnValue(offsetTop);
 		viewport.dispatchEvent(new Event('resize'));
 
-		const panel = page.getByRole('complementary', { name: 'Recipe assistant' });
+		const panel = page.getByRole('dialog', { name: 'Recipe assistant' });
 		await expect
 			.poll(() => composer.element().getBoundingClientRect().bottom)
 			.toBeLessThanOrEqual(offsetTop + visibleHeight);
 		expect(panel.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(offsetTop);
+	});
+
+	it('keeps the panel open with its draft when the layout switches between sheet and floating panel', async () => {
+		await page.viewport(390, 844);
+		render(RecipeAssistant, { recipeId: 1, onApplied: vi.fn() });
+		await page.getByRole('button', { name: 'Open recipe assistant' }).click();
+		const composer = page.getByPlaceholder('Ask about this recipe…');
+		await composer.fill('Make it brighter');
+
+		await page.viewport(1024, 768);
+		await expect
+			.element(page.getByRole('complementary', { name: 'Recipe assistant' }))
+			.toBeVisible();
+		await expect.element(composer).toHaveValue('Make it brighter');
+
+		await page.viewport(390, 844);
+		await expect.element(page.getByRole('dialog', { name: 'Recipe assistant' })).toBeVisible();
+		await expect.element(composer).toHaveValue('Make it brighter');
 	});
 });
