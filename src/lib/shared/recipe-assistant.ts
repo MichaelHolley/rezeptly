@@ -121,7 +121,7 @@ export type AssistantInstructionProposal = z.infer<typeof assistantInstructionPr
 
 export type AssistantToolResult =
 	| { status: 'applied'; recipe: { id: number; slug: string } }
-	| { status: 'stale' | 'unavailable' | 'failed'; message: string };
+	| { status: 'stale' | 'failed'; message: string };
 
 export type RecipeAssistantTools = {
 	updateDetails: { input: AssistantDetailsProposal; output: AssistantToolResult };
