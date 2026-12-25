@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { deleteRecipe } from '#lib/api/recipes/recipes.remote.js';
+	import FormError from '#lib/components/common/FormError.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { toAppError } from '#lib/shared/error.js';
@@ -37,9 +38,7 @@
 					This action cannot be undone. This will permanently delete your recipe.
 				</Dialog.Description>
 			</Dialog.Header>
-			{#if errorMessage}
-				<p role="alert" class="mt-4 text-sm text-destructive">{errorMessage}</p>
-			{/if}
+			<FormError message={errorMessage} class="mt-4" />
 			<Dialog.Footer class="mt-4 flex-row justify-between sm:justify-end">
 				<Dialog.Close
 					class={buttonVariants({ variant: 'secondary' })}

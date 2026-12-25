@@ -10,6 +10,7 @@ test('creates a recipe as a draft', async ({ page }) => {
 
 	await page.goto('/drafts');
 	await expect(page.getByText(name)).toBeVisible();
+	await expect(page.getByText('Draft', { exact: true }).first()).toBeVisible();
 
 	await page.goto('/');
 	await expect(page.getByText(name)).toHaveCount(0);

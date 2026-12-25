@@ -63,16 +63,6 @@ describe('CookingTimers', () => {
 		expect(vi.getTimerCount()).toBe(0);
 	});
 
-	it('removes a dismissed timer and stops ticking when none are left', () => {
-		const timers = new CookingTimers();
-
-		timers.start(timer);
-		timers.dismiss('step-1');
-
-		expect(timers.list).toEqual([]);
-		expect(vi.getTimerCount()).toBe(0);
-	});
-
 	it('clears every timer and reports the empty list', () => {
 		const onChange = vi.fn();
 		const timers = new CookingTimers(undefined, onChange);

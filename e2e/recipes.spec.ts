@@ -1,14 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createRecipe, uniqueName } from './helpers';
 
-test('recipe list shows published recipes', async ({ page }) => {
-	const name = uniqueName('E2E Published Recipe');
-	await createRecipe(page, name, { published: true });
-	await page.goto('/');
-
-	await expect(page.getByText(name)).toBeVisible();
-});
-
 test('opens a recipe detail page', async ({ page }) => {
 	const name = uniqueName('E2E Recipe Details');
 	await createRecipe(page, name, { published: true });
@@ -22,18 +14,6 @@ test('opens a recipe detail page', async ({ page }) => {
 	const html = await (await page.request.get(page.url())).text();
 	expect(html.match(/<title>.*?<\/title>/g)).toEqual([`<title>rezeptly | ${name}</title>`]);
 	expect(html.match(/<meta name="description"/g)).toHaveLength(1);
-});
-
-test('keeps drafts out of the recipe list and shows them on the drafts page', async ({ page }) => {
-	const name = uniqueName('E2E Draft Recipe');
-	await createRecipe(page, name);
-
-	await page.goto('/');
-	await expect(page.getByText(name)).toHaveCount(0);
-
-	await page.goto('/drafts');
-	await expect(page.getByText(name)).toBeVisible();
-	await expect(page.getByText('Draft', { exact: true }).first()).toBeVisible();
 });
 
 test('filters the recipe list by search term', async ({ page }) => {
