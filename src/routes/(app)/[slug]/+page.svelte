@@ -36,7 +36,7 @@
 	let fileUploadFormSubmitButton = $state<HTMLButtonElement | null>(null);
 	let showInstructionsForm = $state(false);
 	let isImageBroken = $state(false);
-	let doneSteps = $state(new Set<number>());
+	const doneSteps = new SvelteSet<number>();
 	let isDragOver = $state(false);
 
 	const handleDrop = (e: DragEvent) => {
@@ -91,13 +91,8 @@
 	});
 
 	const toggleStep = (id: number) => {
-		const next = new SvelteSet(doneSteps);
-		if (next.has(id)) {
-			next.delete(id);
-		} else {
-			next.add(id);
-		}
-		doneSteps = next;
+		if (doneSteps.has(id)) doneSteps.delete(id);
+		else doneSteps.add(id);
 	};
 
 	const handleAssistantApplied = async (result: { recipe: { slug: string } }) => {
@@ -135,6 +130,26 @@
 	{@html recipeJsonLdScript(recipe, `${page.url.origin}/${recipe.slug}`)}
 </svelte:head>
 
+{#snippet ingredientsPanel()}
+	<div class="flex flex-row items-center gap-2 pb-4">
+		<h3 class="font-fraunces text-3xl font-semibold tracking-tight">Ingredients</h3>
+		{#if recipe.portions != null}
+			<span class="flex items-center gap-1 text-sm text-zinc-500">
+				<UsersIcon class="h-4 w-4" />{recipe.portions}
+			</span>
+		{/if}
+		{#if PermissionsStore.canEdit}
+			<IngredientsSheet
+				groups={recipe.ingredientGroups}
+				recipeId={recipe.id}
+				recipeSlug={recipe.slug}
+				portions={recipe.portions}
+			/>
+		{/if}
+	</div>
+	<IngredientsListComponent groups={recipe.ingredientGroups} />
+{/snippet}
+
 <svelte:boundary>
 	<BreadcrumbComponent breadcrumbs={[{ name: recipe.name, href: `/${recipe.slug}` }]} />
 
@@ -143,23 +158,7 @@
 	<div class="flex flex-row items-start justify-between gap-12">
 		<div class="grow">
 			<div class="mb-8 block md:hidden">
-				<div class="flex flex-row items-center gap-2 pb-4">
-					<h3 class="font-fraunces text-3xl font-semibold tracking-tight">Ingredients</h3>
-					{#if recipe.portions != null}
-						<span class="flex items-center gap-1 text-sm text-zinc-500">
-							<UsersIcon class="h-4 w-4" />{recipe.portions}
-						</span>
-					{/if}
-					{#if PermissionsStore.canEdit}
-						<IngredientsSheet
-							groups={recipe.ingredientGroups}
-							recipeId={recipe.id}
-							recipeSlug={recipe.slug}
-							portions={recipe.portions}
-						/>
-					{/if}
-				</div>
-				<IngredientsListComponent groups={recipe.ingredientGroups} />
+				{@render ingredientsPanel()}
 			</div>
 			<div>
 				<div class="flex flex-row items-center gap-1 pb-4">
@@ -195,23 +194,7 @@
 			</div>
 		</div>
 		<div class="hidden md:block">
-			<div class="flex flex-row items-center gap-2 pb-4">
-				<h3 class="font-fraunces text-3xl font-semibold tracking-tight">Ingredients</h3>
-				{#if recipe.portions != null}
-					<span class="flex items-center gap-1 text-sm text-zinc-500">
-						<UsersIcon class="h-4 w-4" />{recipe.portions}
-					</span>
-				{/if}
-				{#if PermissionsStore.canEdit}
-					<IngredientsSheet
-						groups={recipe.ingredientGroups}
-						recipeId={recipe.id}
-						recipeSlug={recipe.slug}
-						portions={recipe.portions}
-					/>
-				{/if}
-			</div>
-			<IngredientsListComponent groups={recipe.ingredientGroups} />
+			{@render ingredientsPanel()}
 		</div>
 	</div>
 
