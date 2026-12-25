@@ -28,7 +28,7 @@ function snapToDurationBucket(minutes: number | null): number | null {
 	);
 }
 
-function clampPortions(portions: number | null): number | null {
+export function clampPortions(portions: number | null): number | null {
 	if (portions == null || !Number.isInteger(portions)) return null;
 	if (portions < MIN_PORTIONS || portions > MAX_PORTIONS) return null;
 
