@@ -1,4 +1,3 @@
-import { ingredientNames } from '#lib/shared/ingredients.js';
 import { error } from '@sveltejs/kit';
 import type { RecipeId } from '../../types';
 import * as aiService from '../../services/ai.service';
@@ -15,15 +14,7 @@ export const generateRecipeImage = async (recipeId: RecipeId) => {
 		error(409, 'Recipe already has an image', { code: 'VALIDATION_ERROR' });
 	}
 
-	const generated = await aiService.generateRecipeImage({
-		name: recipe.name,
-		description: recipe.description,
-		course: recipe.course,
-		ingredientNames: ingredientNames(recipe.ingredientGroups),
-		instructionHeadings: recipe.instructions.flatMap(({ heading }) =>
-			heading?.trim() ? [heading.trim()] : []
-		)
-	});
+	const generated = await aiService.generateRecipeImage(recipe);
 	const bytes = new Uint8Array(generated.bytes.byteLength);
 	bytes.set(generated.bytes);
 	const file = new File([bytes], `${recipe.slug}.${generated.mediaType.split('/')[1]}`, {
@@ -37,5 +28,5 @@ export const generateRecipeImage = async (recipeId: RecipeId) => {
 		error(409, 'Recipe already has an image', { code: 'VALIDATION_ERROR' });
 	}
 
-	return { url, slug: recipe.slug };
+	return { slug: recipe.slug };
 };

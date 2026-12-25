@@ -18,24 +18,12 @@ export const suggestRecipeTags = async (
 ): Promise<Record<TagCategory, string[]>> => {
 	const recipe = await recipeService.getRecipeById(recipeId, { includeDrafts: true });
 
-	const names = ingredientNames(recipe.ingredientGroups);
-	if (names.length === 0) {
+	if (ingredientNames(recipe.ingredientGroups).length === 0) {
 		return EMPTY_TAG_SUGGESTIONS;
 	}
 
 	const existingTags = await tagService.getAllTags();
-	const proposed = await aiService.suggestRecipeTags(
-		{
-			name: recipe.name,
-			description: recipe.description,
-			course: recipe.course,
-			ingredientNames: names,
-			instructionHeadings: recipe.instructions
-				.map((i) => i.heading)
-				.filter((heading): heading is string => Boolean(heading))
-		},
-		existingTags
-	);
+	const proposed = await aiService.suggestRecipeTags(recipe, existingTags);
 
 	const currentTagKeys = new Set(recipe.tags.map((tag) => `${tag.category}::${tag.name}`));
 	const resolved = resolveTags(proposed, existingTags).filter(

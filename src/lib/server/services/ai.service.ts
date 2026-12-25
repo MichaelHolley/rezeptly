@@ -11,10 +11,9 @@ import {
 	type AssistantToolResult,
 	type RecipeAssistantMessage
 } from '#lib/shared/recipe-assistant.js';
-import { COURSES, type RecipeCourse } from '#lib/shared/course.js';
-import { ingredientNameGroups } from '#lib/shared/ingredients.js';
+import { COURSES } from '#lib/shared/course.js';
+import { ingredientNameGroups, ingredientNames } from '#lib/shared/ingredients.js';
 import { TAG_CATEGORIES } from '#lib/shared/tags.js';
-import { userCanWrite } from '#lib/server/auth/permissions.js';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import {
 	convertToModelMessages,
@@ -27,7 +26,7 @@ import {
 	validateUIMessages
 } from 'ai';
 import { z } from 'zod';
-import type { RecipeId, RecipeWithDetails, Tag, TagCategory } from '../types';
+import type { RecipeId, RecipeWithDetails, Tag } from '../types';
 import * as ingredientService from './ingredient.service';
 import * as instructionService from './instruction.service';
 import * as recipeService from './recipe.service';
@@ -36,34 +35,30 @@ export const aiEnabled = (): boolean =>
 	Boolean(OPENROUTER_API_KEY) && Boolean(OPENROUTER_MODEL_NAME);
 export const imageGenerationEnabled = (): boolean => Boolean(OPENROUTER_API_KEY);
 
-export type RecipeImageContext = {
-	name: string;
-	description: string | null;
-	course: RecipeCourse | null;
-	ingredientNames: string[];
-	instructionHeadings: string[];
-};
-
 export type GeneratedRecipeImage = {
 	bytes: Uint8Array;
 	mediaType: string;
 };
 
+function instructionHeadings(recipe: RecipeWithDetails): string[] {
+	return recipe.instructions.flatMap(({ heading }) => heading?.trim() || []);
+}
+
 export async function generateRecipeImage(
-	recipe: RecipeImageContext
+	recipe: RecipeWithDetails
 ): Promise<GeneratedRecipeImage> {
 	const apiKey = OPENROUTER_API_KEY;
 
 	if (!apiKey) throw new Error('Recipe image generation is not configured');
 
+	const ingredients = ingredientNames(recipe.ingredientGroups);
+	const headings = instructionHeadings(recipe);
 	const details = [
 		`Recipe name: ${recipe.name}`,
 		recipe.description ? `Description: ${recipe.description}` : null,
 		recipe.course ? `Course: ${recipe.course}` : null,
-		recipe.ingredientNames.length ? `Ingredients: ${recipe.ingredientNames.join(', ')}` : null,
-		recipe.instructionHeadings.length
-			? `Preparation: ${recipe.instructionHeadings.join(', ')}`
-			: null
+		ingredients.length ? `Ingredients: ${ingredients.join(', ')}` : null,
+		headings.length ? `Preparation: ${headings.join(', ')}` : null
 	].filter(Boolean);
 
 	const { image } = await generateImage({
@@ -86,10 +81,8 @@ export async function generateRecipeImage(
 	return { bytes: image.uint8Array, mediaType: image.mediaType };
 }
 
-const tagCategorySchema = z.enum(TAG_CATEGORIES as [TagCategory, ...TagCategory[]]);
-
 const tagProposalSchema = z.object({
-	category: tagCategorySchema.describe('The category the tag belongs to'),
+	category: z.enum(TAG_CATEGORIES).describe('The category the tag belongs to'),
 	name: z.string().describe('The exact name of an existing tag')
 });
 
@@ -167,8 +160,6 @@ const SYSTEM_PROMPT = [
 	'If the image does not show a recipe, set isRecipe to false and leave every other field empty — never invent a recipe.',
 	"Name and description are required: if the page does not show them, write them yourself based on the dish, in the recipe's original language. The description is a short summary of the dish, never a copy of the instructions.",
 	'Every other value is optional: return null or an empty array when it is not visible or unclear. Never guess a duration, a portion count or a tag.',
-	'durationMinutes is the total time in minutes. portions is a plain count of servings.',
-	'course is the position of the dish in a meal; return null when it is not obvious.',
 	'Preserve ingredient section headings and order. Use one null heading for ungrouped ingredients. Ingredient values must include both amount and title. Fix typos.',
 	'For instruction section headings: never use step numbers (e.g. "Step 1", "1.", "Schritt 1") as the heading — instead derive a short descriptive title that summarises the action (e.g. "Teig kneten", "Prepare the dough", "Faire revenir les oignons"). Keep the heading in the original language of the recipe.',
 	'If the ingredients list is grouped, it is recommended to write the list of ingredients again to the according step without their amount.'
@@ -225,32 +216,23 @@ export async function extractRecipeFromImage(
 	return output;
 }
 
-export type RecipeTagContext = {
-	name: string;
-	description: string | null;
-	course: RecipeCourse | null;
-	ingredientNames: string[];
-	instructionHeadings: string[];
-};
-
 const TAG_SUGGESTION_SYSTEM_PROMPT = [
 	'You suggest tags for a recipe, picking only from an existing tag vocabulary.',
-	'Propose at most a handful of tags per category. Prefer proposing nothing over guessing.',
-	'Leave a category out entirely when nothing listed fits.'
+	'Propose at most a handful of tags per category. Prefer proposing nothing over guessing.'
 ].join(' ');
 
-function buildRecipeContextPrompt(recipe: RecipeTagContext): string {
+function buildRecipeContextPrompt(recipe: RecipeWithDetails): string {
 	return [
 		`Name: ${recipe.name}`,
 		`Description: ${recipe.description ?? '(none)'}`,
 		`Course: ${recipe.course ?? '(none)'}`,
-		`Ingredients: ${recipe.ingredientNames.join(', ') || '(none)'}`,
-		`Instruction section headings: ${recipe.instructionHeadings.join(', ') || '(none)'}`
+		`Ingredients: ${ingredientNames(recipe.ingredientGroups).join(', ') || '(none)'}`,
+		`Instruction section headings: ${instructionHeadings(recipe).join(', ') || '(none)'}`
 	].join('\n');
 }
 
 export async function suggestRecipeTags(
-	recipe: RecipeTagContext,
+	recipe: RecipeWithDetails,
 	existingTags: Tag[] = []
 ): Promise<TagProposal[]> {
 	const apiKey = OPENROUTER_API_KEY;
@@ -316,13 +298,8 @@ function recipeContext(recipe: RecipeWithDetails): string {
 	});
 }
 
-async function currentRecipe(recipeId: RecipeId): Promise<RecipeWithDetails | null> {
-	if (!userCanWrite()) return null;
-	return recipeService.getRecipeById(recipeId, { includeDrafts: true });
-}
-
-function toolResult(recipe: RecipeWithDetails) {
-	return { status: 'applied' as const, recipe: { id: recipe.id, slug: recipe.slug } };
+function toolResult(id: RecipeId, slug: string) {
+	return { status: 'applied' as const, recipe: { id, slug } };
 }
 
 async function safeToolExecution(
@@ -348,17 +325,11 @@ export function createRecipeAssistantTools(recipeId: RecipeId) {
 			needsApproval: true,
 			execute: (proposal) =>
 				safeToolExecution(async () => {
-					const recipe = await currentRecipe(recipeId);
-					if (!recipe)
-						return {
-							status: 'unavailable' as const,
-							message: 'You do not have permission to change this recipe.'
-						};
 					const changes = Object.fromEntries(
 						proposal.changes.map(({ field, value }) => [field, value])
 					) as Partial<AssistantDetailsState>;
-					await recipeService.updateRecipe(recipeId, changes);
-					return toolResult(await recipeService.getRecipeById(recipeId, { includeDrafts: true }));
+					const { slug } = await recipeService.updateRecipe(recipeId, changes);
+					return toolResult(recipeId, slug);
 				})
 		}),
 		replaceIngredients: tool({
@@ -368,12 +339,6 @@ export function createRecipeAssistantTools(recipeId: RecipeId) {
 			needsApproval: true,
 			execute: ({ expected, replacement }) =>
 				safeToolExecution(async () => {
-					const recipe = await currentRecipe(recipeId);
-					if (!recipe)
-						return {
-							status: 'unavailable' as const,
-							message: 'You do not have permission to change this recipe.'
-						};
 					if (
 						!(await ingredientService.replaceIngredientsForRecipe(recipeId, expected, replacement))
 					) {
@@ -382,7 +347,7 @@ export function createRecipeAssistantTools(recipeId: RecipeId) {
 							message: 'The ingredient structure changed after this proposal was created.'
 						};
 					}
-					return toolResult(await recipeService.getRecipeById(recipeId, { includeDrafts: true }));
+					return toolResult(recipeId, await recipeService.getRecipeSlug(recipeId));
 				})
 		}),
 		replaceInstructions: tool({
@@ -392,12 +357,7 @@ export function createRecipeAssistantTools(recipeId: RecipeId) {
 			needsApproval: true,
 			execute: ({ expected, replacement }) =>
 				safeToolExecution(async () => {
-					const recipe = await currentRecipe(recipeId);
-					if (!recipe)
-						return {
-							status: 'unavailable' as const,
-							message: 'You do not have permission to change this recipe.'
-						};
+					const recipe = await recipeService.getRecipeById(recipeId, { includeDrafts: true });
 					if (listProposalIsStale(instructionState(recipe), expected)) {
 						return {
 							status: 'stale' as const,
@@ -413,7 +373,7 @@ export function createRecipeAssistantTools(recipeId: RecipeId) {
 							recipeId
 						}))
 					);
-					return toolResult(await recipeService.getRecipeById(recipeId, { includeDrafts: true }));
+					return toolResult(recipeId, recipe.slug);
 				})
 		})
 	};
