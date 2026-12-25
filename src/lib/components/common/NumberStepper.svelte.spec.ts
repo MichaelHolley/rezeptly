@@ -4,15 +4,17 @@ import { page } from 'vitest/browser';
 import NumberStepper from './NumberStepper.svelte';
 
 describe('NumberStepper.svelte', () => {
+	const props = { label: 'Portions', placeholder: '—' };
+
 	it('should start at min when incremented from empty', async () => {
 		const onchange = vi.fn();
-		render(NumberStepper, { value: null, onchange, min: 1 });
+		render(NumberStepper, { ...props, value: null, onchange });
 		await page.getByLabelText('Increase').click();
 		expect(onchange).toHaveBeenCalledWith(1);
 	});
 
 	it('should disable plus button at max', async () => {
-		render(NumberStepper, { value: 99, onchange: vi.fn(), max: 99 });
+		render(NumberStepper, { ...props, value: 99, onchange: vi.fn() });
 		await expect.element(page.getByLabelText('Increase')).toBeDisabled();
 	});
 
@@ -20,7 +22,7 @@ describe('NumberStepper.svelte', () => {
 		['at min', 1],
 		['when null', null]
 	])('should disable minus button %s', async (_case, value) => {
-		render(NumberStepper, { value, onchange: vi.fn(), min: 1 });
+		render(NumberStepper, { ...props, value, onchange: vi.fn() });
 		await expect.element(page.getByLabelText('Decrease')).toBeDisabled();
 	});
 });
