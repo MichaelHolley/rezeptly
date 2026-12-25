@@ -3,5 +3,5 @@
 </script>
 
 {#each issues ?? [] as issue, i (i)}
-	<p role="alert" class="text-destructive text-sm">{issue.message}</p>
+	<p role="alert" class="text-sm text-destructive">{issue.message}</p>
 {/each}

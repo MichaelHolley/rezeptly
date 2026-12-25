@@ -127,7 +127,7 @@
 							bind:value={step.heading}
 							aria-label="Step {i + 1} heading"
 							placeholder="Heading (optional)"
-							class="-mx-2 h-auto rounded-md border-transparent px-2 py-1 font-fraunces text-xl font-semibold tracking-tight placeholder:font-normal placeholder:text-zinc-400 hover:bg-zinc-50 focus-visible:border-transparent focus-visible:bg-zinc-50 focus-visible:ring-0 md:text-xl sm:py-1.5"
+							class="-mx-2 h-auto rounded-md border-transparent px-2 py-1 font-fraunces text-xl font-semibold tracking-tight placeholder:font-normal placeholder:text-zinc-400 hover:bg-zinc-50 focus-visible:border-transparent focus-visible:bg-zinc-50 focus-visible:ring-0 sm:py-1.5 md:text-xl"
 						/>
 
 						<div class="flex shrink-0 items-center text-zinc-400 sm:pt-0.5">
@@ -183,7 +183,7 @@
 							max={1440}
 							placeholder="–"
 							aria-label="Step {i + 1} timer in minutes"
-							class="w-10 bg-transparent text-right font-medium text-zinc-800 tabular-nums outline-none placeholder:font-normal placeholder:text-zinc-400 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+							class="w-10 [appearance:textfield] bg-transparent text-right font-medium text-zinc-800 tabular-nums outline-none placeholder:font-normal placeholder:text-zinc-400 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 						/>
 						<span>min</span>
 					</label>

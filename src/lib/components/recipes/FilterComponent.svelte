@@ -50,11 +50,11 @@
 </script>
 
 <div class="my-4">
-	<div class="mb-3 mx-auto max-w-xs">
+	<div class="mx-auto mb-3 max-w-xs">
 		<SearchBarComponent bind:searchTerm />
 	</div>
 
-	<div class="flex flex-row flex-wrap items-center gap-2 justify-center">
+	<div class="flex flex-row flex-wrap items-center justify-center gap-2">
 		<Button
 			variant="outline"
 			size="sm"

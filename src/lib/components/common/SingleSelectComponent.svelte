@@ -60,14 +60,14 @@
 			{/snippet}
 		</Popover.Trigger>
 		<Popover.Content
-			class="bg-popover border-border z-50 max-h-64 w-48 overflow-y-auto rounded-lg border p-2 shadow-md"
+			class="z-50 max-h-64 w-48 overflow-y-auto rounded-lg border border-border bg-popover p-2 shadow-md"
 		>
 			<div class="flex flex-col gap-1">
 				{#each options as option (option.value)}
 					<button
 						type="button"
 						onclick={() => select(option.value)}
-						class="hover:bg-accent flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-sm"
+						class="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
 					>
 						{option.label}
 						{#if option.value === value}
@@ -83,7 +83,7 @@
 		<InputGroup.Button
 			size="sm"
 			onclick={() => onchange(null)}
-			class="hover:bg-transparent -ml-3"
+			class="-ml-3 hover:bg-transparent"
 			aria-label="Clear selection"
 		>
 			<XIcon class="size-3.5 " />

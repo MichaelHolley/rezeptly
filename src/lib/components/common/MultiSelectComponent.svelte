@@ -64,16 +64,16 @@
 				</Button>
 			{/snippet}
 		</Popover.Trigger>
-		<Popover.Content class="bg-popover border-border z-50 w-48 rounded-lg border p-2 shadow-md">
+		<Popover.Content class="z-50 w-48 rounded-lg border border-border bg-popover p-2 shadow-md">
 			<div class="flex flex-col gap-1">
 				{#each options as option (option.value)}
 					<label
-						class="hover:bg-accent flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm"
+						class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent"
 					>
 						<Checkbox
 							checked={selected.includes(option.value)}
 							onCheckedChange={() => toggle(option.value)}
-							class="data-checked:bg-orange-500 data-checked:border-orange-500"
+							class="data-checked:border-orange-500 data-checked:bg-orange-500"
 						/>
 						{option.label}
 					</label>
@@ -86,7 +86,7 @@
 		<InputGroup.Button
 			size="sm"
 			onclick={() => onchange([])}
-			class="hover:bg-transparent -ml-3"
+			class="-ml-3 hover:bg-transparent"
 			aria-label="Clear selection"
 		>
 			<XIcon class="size-3.5 text-orange-700 dark:text-orange-300" />

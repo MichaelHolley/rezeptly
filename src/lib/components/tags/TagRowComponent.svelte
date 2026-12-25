@@ -73,7 +73,7 @@
 				<XIcon />
 			</Button>
 			{#if errorMessage}
-				<p role="alert" class="text-destructive w-full text-sm">{errorMessage}</p>
+				<p role="alert" class="w-full text-sm text-destructive">{errorMessage}</p>
 			{/if}
 		</form>
 	{:else}

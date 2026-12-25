@@ -74,7 +74,7 @@
 	{#each filteredRecipes as recipe (recipe.id)}
 		<a
 			href={resolve('/(app)/[slug]', { slug: recipe.slug })}
-			class="block transition-all duration-200 hover:shadow-xl active:scale-[0.98] rounded-xl"
+			class="block rounded-xl transition-all duration-200 hover:shadow-xl active:scale-[0.98]"
 		>
 			<CardComponent {recipe} />
 		</a>

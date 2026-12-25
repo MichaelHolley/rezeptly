@@ -41,7 +41,7 @@
 			disabled={!!login.pending}
 		/>
 		{#if errorMessage}
-			<p class="text-center text-red-500 text-sm">{errorMessage}</p>
+			<p class="text-center text-sm text-red-500">{errorMessage}</p>
 		{/if}
 		<div class="flex flex-row justify-center gap-2">
 			<Button href="/" variant="outline"><ChevronLeft />Back</Button>

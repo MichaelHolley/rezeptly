@@ -91,10 +91,10 @@
 				: 'border-ai/30 bg-transparent hover:cursor-pointer hover:bg-ai/5'}"
 		>
 			{#if isImporting}
-				<Spinner class="text-ai h-8 w-8" />
+				<Spinner class="h-8 w-8 text-ai" />
 				<span class="text-sm text-zinc-500">Reading the recipe…</span>
 			{:else}
-				<span class="text-ai flex items-center gap-1.5 text-sm">
+				<span class="flex items-center gap-1.5 text-sm text-ai">
 					<SparklesIcon class="size-4" />
 					Import from image
 				</span>
