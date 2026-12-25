@@ -131,162 +131,158 @@
 		Ingredients
 		{#if recipe.portions != null}
 			<span class="flex items-center gap-1 font-sans text-sm font-normal text-zinc-500">
-				<UsersIcon class="size-4 self-center" aria-hidden="true" />
+				<UsersIcon class="size-4 self-center" />
 				{recipe.portions} portions
 			</span>
 		{/if}
 	</span>
 {/snippet}
 
-<svelte:boundary>
-	<div class="flex h-dvh flex-col bg-white text-zinc-900">
-		<header class="flex items-center gap-2 px-3 pt-3 md:px-6 md:pt-4">
-			<Button
-				href={recipeHref}
-				variant="ghost"
-				size="icon"
-				class="size-11 shrink-0 rounded-full"
-				aria-label="Exit cooking mode"
-				title="Exit cooking mode"
-			>
-				<XIcon class="size-5" />
-			</Button>
-			<h1
-				{@attach viewTransition(`recipe-title-${recipe.id}`)}
-				class="min-w-0 flex-1 truncate font-fraunces text-lg font-semibold tracking-tight"
-			>
-				{recipe.name}
-			</h1>
-			<Sheet.Root bind:open={ingredientsOpen}>
-				<Sheet.Trigger>
-					{#snippet child({ props })}
-						<Button {...props} variant="outline" class="h-11 shrink-0 rounded-full lg:hidden">
-							<ListChecksIcon />
-							Ingredients
-						</Button>
-					{/snippet}
-				</Sheet.Trigger>
-				<Sheet.Content side="bottom" class="max-h-[85dvh] rounded-t-2xl">
-					<Sheet.Header>
-						<Sheet.Title class="font-fraunces text-2xl font-semibold tracking-tight">
-							{@render ingredientsHeading()}
-						</Sheet.Title>
-					</Sheet.Header>
-					<div class="overflow-y-auto px-4 pb-8">
-						<IngredientChecklist
-							groups={recipe.ingredientGroups}
-							checked={checkedIngredients}
-							onToggle={toggleIngredient}
-						/>
-					</div>
-				</Sheet.Content>
-			</Sheet.Root>
-		</header>
-
-		{#if steps.length === 0}
-			<main class="flex flex-1 flex-col items-start justify-center gap-4 px-6 md:px-12">
-				<p class="max-w-[24ch] font-fraunces text-3xl leading-snug">
-					This recipe has no steps yet.
-				</p>
-				<Button href={recipeHref} variant="outline">Back to recipe</Button>
-			</main>
-		{:else}
-			<nav aria-label="Steps" class="px-3 md:px-6">
-				<ol class="flex gap-1">
-					{#each steps as step, index (step.id)}
-						<li class="flex-1">
-							<button
-								type="button"
-								onclick={() => goTo(index)}
-								aria-label="Go to {labelFor(index)}"
-								aria-current={index === stepIndex ? 'step' : undefined}
-								class="group block w-full py-3 focus-visible:outline-none"
-							>
-								<span
-									class="block h-1.5 rounded-full transition-colors group-focus-visible:ring-3 group-focus-visible:ring-zinc-400/60 {index <=
-									stepIndex
-										? 'bg-zinc-900'
-										: 'bg-zinc-200 group-hover:bg-zinc-300'}"
-								></span>
-							</button>
-						</li>
-					{/each}
-				</ol>
-			</nav>
-
-			<div class="flex min-h-0 flex-1">
-				<aside
-					class="hidden w-80 shrink-0 overflow-y-auto border-r border-zinc-200 px-6 py-6 lg:block xl:w-96"
-					aria-label="Ingredients"
-				>
-					<h2 class="mb-4 font-fraunces text-2xl font-semibold tracking-tight">
+<div class="flex h-dvh flex-col bg-white text-zinc-900">
+	<header class="flex items-center gap-2 px-3 pt-3 md:px-6 md:pt-4">
+		<Button
+			href={recipeHref}
+			variant="ghost"
+			size="icon"
+			class="size-11 shrink-0 rounded-full"
+			aria-label="Exit cooking mode"
+			title="Exit cooking mode"
+		>
+			<XIcon class="size-5" />
+		</Button>
+		<h1
+			{@attach viewTransition(`recipe-title-${recipe.id}`)}
+			class="min-w-0 flex-1 truncate font-fraunces text-lg font-semibold tracking-tight"
+		>
+			{recipe.name}
+		</h1>
+		<Sheet.Root bind:open={ingredientsOpen}>
+			<Sheet.Trigger>
+				{#snippet child({ props })}
+					<Button {...props} variant="outline" class="h-11 shrink-0 rounded-full lg:hidden">
+						<ListChecksIcon />
+						Ingredients
+					</Button>
+				{/snippet}
+			</Sheet.Trigger>
+			<Sheet.Content side="bottom" class="max-h-[85dvh] rounded-t-2xl">
+				<Sheet.Header>
+					<Sheet.Title class="font-fraunces text-2xl font-semibold tracking-tight">
 						{@render ingredientsHeading()}
-					</h2>
+					</Sheet.Title>
+				</Sheet.Header>
+				<div class="overflow-y-auto px-4 pb-8">
 					<IngredientChecklist
 						groups={recipe.ingredientGroups}
 						checked={checkedIngredients}
 						onToggle={toggleIngredient}
 					/>
-				</aside>
-
-				<main
-					class="flex-1 touch-pan-y overflow-x-hidden overflow-y-auto px-5 pt-4 pb-10 md:px-12 lg:px-16"
-					onpointerdown={handlePointerDown}
-					onpointerup={handlePointerUp}
-					onpointercancel={() => (swipeStart = null)}
-				>
-					{#key steps[stepIndex].id}
-						<div
-							in:fly={{
-								x: 32 * direction,
-								duration: prefersReducedMotion.current ? 0 : 220
-							}}
-						>
-							<CookingStep
-								instr={steps[stepIndex]}
-								{stepIndex}
-								stepCount={steps.length}
-								{timers}
-								onStartTimer={startTimer}
-							/>
-						</div>
-					{/key}
-				</main>
-			</div>
-
-			<footer
-				class="flex flex-col gap-3 border-t border-zinc-200 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6"
-			>
-				<TimerTray {timers} onShowStep={goTo} />
-				<div class="flex gap-3">
-					<Button
-						variant="outline"
-						class="h-14 flex-1 rounded-xl text-base sm:max-w-48"
-						disabled={stepIndex === 0}
-						onclick={() => goTo(stepIndex - 1)}
-					>
-						Back
-					</Button>
-					{#if isLastStep}
-						<Button
-							href={recipeHref}
-							onclick={() => timers.clear()}
-							class="h-14 flex-[2] rounded-xl text-base sm:ml-auto sm:max-w-80"
-						>
-							Finish cooking
-						</Button>
-					{:else}
-						<Button
-							class="h-14 flex-[2] rounded-xl text-base sm:ml-auto sm:max-w-80"
-							onclick={() => goTo(stepIndex + 1)}
-						>
-							Next step
-						</Button>
-					{/if}
 				</div>
-			</footer>
-		{/if}
-	</div>
+			</Sheet.Content>
+		</Sheet.Root>
+	</header>
 
-	<p class="sr-only" aria-live="assertive">{announcement}</p>
-</svelte:boundary>
+	{#if steps.length === 0}
+		<main class="flex flex-1 flex-col items-start justify-center gap-4 px-6 md:px-12">
+			<p class="max-w-[24ch] font-fraunces text-3xl leading-snug">This recipe has no steps yet.</p>
+			<Button href={recipeHref} variant="outline">Back to recipe</Button>
+		</main>
+	{:else}
+		<nav aria-label="Steps" class="px-3 md:px-6">
+			<ol class="flex gap-1">
+				{#each steps as step, index (step.id)}
+					<li class="flex-1">
+						<button
+							type="button"
+							onclick={() => goTo(index)}
+							aria-label="Go to {labelFor(index)}"
+							aria-current={index === stepIndex ? 'step' : undefined}
+							class="group block w-full py-3 focus-visible:outline-none"
+						>
+							<span
+								class="block h-1.5 rounded-full transition-colors group-focus-visible:ring-3 group-focus-visible:ring-zinc-400/60 {index <=
+								stepIndex
+									? 'bg-zinc-900'
+									: 'bg-zinc-200 group-hover:bg-zinc-300'}"
+							></span>
+						</button>
+					</li>
+				{/each}
+			</ol>
+		</nav>
+
+		<div class="flex min-h-0 flex-1">
+			<aside
+				class="hidden w-80 shrink-0 overflow-y-auto border-r border-zinc-200 px-6 py-6 lg:block xl:w-96"
+				aria-label="Ingredients"
+			>
+				<h2 class="mb-4 font-fraunces text-2xl font-semibold tracking-tight">
+					{@render ingredientsHeading()}
+				</h2>
+				<IngredientChecklist
+					groups={recipe.ingredientGroups}
+					checked={checkedIngredients}
+					onToggle={toggleIngredient}
+				/>
+			</aside>
+
+			<main
+				class="flex-1 touch-pan-y overflow-x-hidden overflow-y-auto px-5 pt-4 pb-10 md:px-12 lg:px-16"
+				onpointerdown={handlePointerDown}
+				onpointerup={handlePointerUp}
+				onpointercancel={() => (swipeStart = null)}
+			>
+				{#key steps[stepIndex].id}
+					<div
+						in:fly={{
+							x: 32 * direction,
+							duration: prefersReducedMotion.current ? 0 : 220
+						}}
+					>
+						<CookingStep
+							instr={steps[stepIndex]}
+							{stepIndex}
+							stepCount={steps.length}
+							{timers}
+							onStartTimer={startTimer}
+						/>
+					</div>
+				{/key}
+			</main>
+		</div>
+
+		<footer
+			class="flex flex-col gap-3 border-t border-zinc-200 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6"
+		>
+			<TimerTray {timers} onShowStep={goTo} />
+			<div class="flex gap-3">
+				<Button
+					variant="outline"
+					class="h-14 flex-1 rounded-xl text-base sm:max-w-48"
+					disabled={stepIndex === 0}
+					onclick={() => goTo(stepIndex - 1)}
+				>
+					Back
+				</Button>
+				{#if isLastStep}
+					<Button
+						href={recipeHref}
+						onclick={() => timers.clear()}
+						class="h-14 flex-[2] rounded-xl text-base sm:ml-auto sm:max-w-80"
+					>
+						Finish cooking
+					</Button>
+				{:else}
+					<Button
+						class="h-14 flex-[2] rounded-xl text-base sm:ml-auto sm:max-w-80"
+						onclick={() => goTo(stepIndex + 1)}
+					>
+						Next step
+					</Button>
+				{/if}
+			</div>
+		</footer>
+	{/if}
+</div>
+
+<p class="sr-only" aria-live="assertive">{announcement}</p>

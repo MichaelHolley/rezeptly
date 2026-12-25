@@ -22,7 +22,7 @@
 		onclick={onStart}
 		class="inline-flex h-14 items-center gap-3 rounded-xl bg-orange-100 px-5 text-base font-medium text-orange-950 transition-colors hover:bg-orange-200 focus-visible:ring-3 focus-visible:ring-orange-400/60 focus-visible:outline-none"
 	>
-		<TimerIcon class="size-5" aria-hidden="true" />
+		<TimerIcon class="size-5" />
 		Start {duration} timer
 	</button>
 {:else}
@@ -31,7 +31,7 @@
 			? 'motion-safe:animate-pulse'
 			: ''}"
 	>
-		<TimerIcon class="size-5" aria-hidden="true" />
+		<TimerIcon class="size-5" />
 		<span class="text-2xl font-semibold tabular-nums">
 			{timer.finished ? "Time's up" : formatClock(timers.remaining(timer))}
 		</span>
