@@ -1,12 +1,12 @@
-class Permissions {
-	roles = $state<string[]>([]);
+import { page } from '$app/state';
 
-	canEdit = $derived(this.roles.includes('admin'));
-	isLoggedIn = $derived(this.roles.length > 0);
+const roles = (): string[] => page.data.roles ?? [];
 
-	resetRoles() {
-		this.roles = [];
+export const PermissionsStore = {
+	get canEdit() {
+		return roles().includes('admin');
+	},
+	get isLoggedIn() {
+		return roles().length > 0;
 	}
-}
-
-export const PermissionsStore = new Permissions();
+};

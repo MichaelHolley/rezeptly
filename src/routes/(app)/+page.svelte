@@ -6,6 +6,7 @@
 
 <svelte:head>
 	<title>rezeptly</title>
+	<meta name="description" content="Your personal recipe manager" />
 </svelte:head>
 
 <svelte:boundary>

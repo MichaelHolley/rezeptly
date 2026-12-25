@@ -18,6 +18,10 @@ test('opens a recipe detail page', async ({ page }) => {
 
 	await expect(page.getByRole('heading', { name })).toBeVisible();
 	await expect(page).not.toHaveURL('/');
+
+	const html = await (await page.request.get(page.url())).text();
+	expect(html.match(/<title>.*?<\/title>/g)).toEqual([`<title>rezeptly | ${name}</title>`]);
+	expect(html.match(/<meta name="description"/g)).toHaveLength(1);
 });
 
 test('keeps drafts out of the recipe list and shows them on the drafts page', async ({ page }) => {
