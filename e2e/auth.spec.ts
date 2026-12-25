@@ -59,14 +59,44 @@ test('keeps write permissions after a full page reload', async ({ page }) => {
 test('logs out and loses access to protected routes', async ({ page }) => {
 	await login(page);
 	await expect(page).toHaveURL('/');
-	await createRecipe(page, uniqueName('E2E Logout Draft'));
+	const name = uniqueName('E2E Logout Draft');
+	await createRecipe(page, name);
+	await page.getByRole('link', { name: 'Drafts' }).click();
+	await expect(page).toHaveTitle('rezeptly | Drafts');
+	await page.getByRole('link', { name }).click();
+	await expect(page.getByRole('heading', { name })).toBeVisible();
 
 	await page.getByRole('button', { name: 'Logout' }).click();
 
-	await expect(page).toHaveURL('/');
 	await expect(page.getByRole('link', { name: 'Login' })).toBeVisible();
+	await page.waitForLoadState('networkidle');
+	await expect(page).toHaveURL('/');
 	await expect(page.getByRole('button', { name: 'Logout' })).toHaveCount(0);
 
 	await page.goto('/create');
 	await expect(page).toHaveURL('/auth?returnTo=%2Fcreate');
+});
+
+test('stays logged in with unsaved instructions when leaving is cancelled on logout', async ({
+	page
+}) => {
+	await login(page);
+	await expect(page).toHaveURL('/');
+	const slug = await createRecipe(page, uniqueName('E2E Logout Unsaved'));
+	await page.getByTitle('Edit instructions').click();
+	await page.getByRole('button', { name: 'Add the first step' }).click();
+	const step = page.getByPlaceholder('Describe what to do in this step.');
+	await step.fill('Unsaved text');
+
+	const dialog = page.waitForEvent('dialog');
+	const logoutClick = page.getByRole('button', { name: 'Logout' }).click();
+	await (await dialog).dismiss();
+	await logoutClick;
+	await page.waitForLoadState('networkidle');
+
+	await expect(page).toHaveURL(`/${slug}`);
+	await expect(step).toHaveValue('Unsaved text');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Unsaved text')).toBeVisible();
+	await expect(step).toHaveCount(0);
 });

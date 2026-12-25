@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto, refreshAll } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { logout } from '#lib/api/auth/auth.remote.js';
 	import { getAvailableTags } from '#lib/api/tags/tags.remote.js';
@@ -39,12 +39,15 @@
 	const isActive = (href: string) =>
 		page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
 
+	/** Leaves first so unsaved changes can cancel it; the reload drops cached admin queries, which would redirect to /auth. */
 	const logoutUser = async () => {
 		menuOpen = false;
 		try {
-			await logout();
 			await goto('/');
-			await refreshAll();
+			if (page.url.pathname !== '/') return;
+
+			await logout();
+			location.reload();
 		} catch (error) {
 			reportError(error);
 		}
