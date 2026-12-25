@@ -154,7 +154,7 @@
 					{#each group.items as name, itemIndex (`${name}-${itemIndex}`)}
 						<li>{name}</li>
 					{:else}
-						<li class="list-none italic text-zinc-500">
+						<li class="list-none text-zinc-500 italic">
 							{group.heading ? 'Empty section' : 'No ungrouped ingredients'}
 						</li>
 					{/each}
@@ -181,7 +181,7 @@
 
 <Button
 	size="icon-lg"
-	class="bg-ai text-ai-foreground hover:bg-ai/90 fixed right-5 bottom-5 z-40 rounded-full shadow-lg"
+	class="fixed right-5 bottom-5 z-40 rounded-full bg-ai text-ai-foreground shadow-lg hover:bg-ai/90"
 	onclick={() => (open = true)}
 	aria-label="Open recipe assistant"
 	title="Open recipe assistant"
@@ -196,11 +196,11 @@
 		aria-label="Dismiss recipe assistant"
 	></button>
 	<aside
-		class="bg-background fixed inset-x-0 bottom-0 z-50 flex h-[85svh] flex-col rounded-t-2xl border shadow-2xl md:inset-y-20 md:right-6 md:left-auto md:h-auto md:w-[26rem] md:rounded-xl"
+		class="fixed inset-x-0 bottom-0 z-50 flex h-[85svh] flex-col rounded-t-2xl border bg-background shadow-2xl md:inset-y-20 md:right-6 md:left-auto md:h-auto md:w-[26rem] md:rounded-xl"
 		aria-label="Recipe assistant"
 	>
 		<header class="flex items-center gap-3 border-b px-4 py-3">
-			<div class="bg-ai/10 text-ai flex size-9 items-center justify-center rounded-full">
+			<div class="flex size-9 items-center justify-center rounded-full bg-ai/10 text-ai">
 				<BotIcon />
 			</div>
 			<div>
@@ -228,7 +228,7 @@
 					<div class="mt-5 flex flex-col gap-2">
 						{#each examples as example (example)}
 							<button
-								class="hover:border-ai hover:bg-ai/5 rounded-lg border p-3 text-left text-sm transition-colors"
+								class="rounded-lg border p-3 text-left text-sm transition-colors hover:border-ai hover:bg-ai/5"
 								onclick={() => (input = example)}
 							>
 								{example}
@@ -299,7 +299,7 @@
 														>{/if}
 												</li>
 											{:else}
-												<li class="list-none italic text-zinc-500">Empty list</li>
+												<li class="list-none text-zinc-500 italic">Empty list</li>
 											{/each}
 										</ol>
 									{/each}

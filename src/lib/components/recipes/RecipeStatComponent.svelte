@@ -17,7 +17,7 @@
 		<Icon class="h-5 w-5" />
 	</div>
 	<div class="flex flex-col">
-		<span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">{label}</span>
+		<span class="text-[10px] font-semibold tracking-wider text-zinc-500 uppercase">{label}</span>
 		<span class="text-sm font-semibold">{value}</span>
 	</div>
 </div>

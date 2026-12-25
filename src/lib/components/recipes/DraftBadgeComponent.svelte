@@ -6,7 +6,7 @@
 </script>
 
 {#if publishedAt === null}
-	<Badge class={cn('bg-draft text-draft-foreground border-transparent shadow-sm', className)}
+	<Badge class={cn('border-transparent bg-draft text-draft-foreground shadow-sm', className)}
 		>Draft</Badge
 	>
 {/if}

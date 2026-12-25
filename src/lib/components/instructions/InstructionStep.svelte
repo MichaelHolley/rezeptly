@@ -44,7 +44,7 @@
 			<button
 				type="button"
 				onclick={onToggle}
-				class="mb-2 cursor-pointer text-left font-semibold transition-colors duration-150 tracking-tight {done
+				class="mb-2 cursor-pointer text-left font-semibold tracking-tight transition-colors duration-150 {done
 					? 'text-zinc-500 line-through'
 					: ''}"
 			>

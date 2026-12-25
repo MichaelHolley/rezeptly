@@ -38,7 +38,7 @@
 				</Dialog.Description>
 			</Dialog.Header>
 			{#if errorMessage}
-				<p role="alert" class="text-destructive mt-4 text-sm">{errorMessage}</p>
+				<p role="alert" class="mt-4 text-sm text-destructive">{errorMessage}</p>
 			{/if}
 			<Dialog.Footer class="mt-4 flex-row justify-between sm:justify-end">
 				<Dialog.Close

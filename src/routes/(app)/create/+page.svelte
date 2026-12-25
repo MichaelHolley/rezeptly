@@ -133,7 +133,7 @@
 					? 'border-ai/50 bg-ai/5'
 					: 'border-ai/30 bg-transparent hover:bg-ai/5'}"
 			>
-				<span class="text-ai flex items-center gap-1.5 text-sm">
+				<span class="flex items-center gap-1.5 text-sm text-ai">
 					<SparklesIcon class="size-4" />
 					{importImageName ?? 'Import from image (optional)'}
 				</span>
@@ -142,7 +142,7 @@
 		</div>
 	{/if}
 	{#if errorMessage}
-		<p role="alert" class="text-destructive text-sm">{errorMessage}</p>
+		<p role="alert" class="text-sm text-destructive">{errorMessage}</p>
 	{/if}
 	<div class="flex flex-row justify-end">
 		<Button type="submit" disabled={!!createRecipe.pending}>+ Create</Button>

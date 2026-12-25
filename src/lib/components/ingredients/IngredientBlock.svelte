@@ -86,7 +86,7 @@
 </script>
 
 <section
-	class="bg-background flex flex-col gap-3 rounded-lg border p-3"
+	class="flex flex-col gap-3 rounded-lg border bg-background p-3"
 	aria-label={group.heading ? `${group.heading} ingredients` : 'Ungrouped ingredients'}
 >
 	{#if group.id !== null}
@@ -94,7 +94,7 @@
 			<button
 				type="button"
 				use:dragHandle
-				class="text-muted-foreground hover:text-foreground cursor-grab rounded p-2 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50"
+				class="cursor-grab rounded p-2 text-muted-foreground hover:text-foreground focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50"
 				aria-label={`Drag section ${group.heading}`}
 				disabled={isSaving}
 			>
@@ -267,7 +267,7 @@
 				{#if index !== group.items.length - 1}<Separator class="mt-2" />{/if}
 			</div>
 		{:else}
-			<p class="text-muted-foreground py-1 text-center text-xs">Drop ingredients here</p>
+			<p class="py-1 text-center text-xs text-muted-foreground">Drop ingredients here</p>
 		{/each}
 	</div>
 </section>

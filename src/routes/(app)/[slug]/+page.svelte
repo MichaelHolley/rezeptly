@@ -238,7 +238,7 @@
 								{#if !!deleteRecipeImage.pending}
 									<Spinner class="size-4" />
 								{:else}
-									<TrashIcon class="stroke-zinc-700 size-4" />
+									<TrashIcon class="size-4 stroke-zinc-700" />
 								{/if}
 							</div>
 						</button>
@@ -264,7 +264,7 @@
 								{#if !!deleteRecipeImage.pending}
 									<Spinner class="size-4" />
 								{:else}
-									<TrashIcon class="stroke-zinc-700 size-4" />
+									<TrashIcon class="size-4 stroke-zinc-700" />
 								{/if}
 							</div>
 						</button>
@@ -274,7 +274,7 @@
 		{:else if PermissionsStore.canEdit}
 			<div class="flex items-center gap-3">
 				<button
-					class="flex size-32 items-center justify-center rounded-sm border-2 border-dashed hover:cursor-pointer transition-colors {isDragOver
+					class="flex size-32 items-center justify-center rounded-sm border-2 border-dashed transition-colors hover:cursor-pointer {isDragOver
 						? 'border-zinc-400 bg-zinc-100'
 						: 'border-zinc-300 bg-transparent hover:bg-zinc-50'}"
 					onclick={() => fileUploadInput?.click()}

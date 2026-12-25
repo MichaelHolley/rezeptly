@@ -24,7 +24,7 @@
 	};
 </script>
 
-<Card.Root class="group h-full gap-0 overflow-hidden bg-white! px-0 py-0 [background-image:none]!">
+<Card.Root class="group h-full gap-0 overflow-hidden bg-white! [background-image:none]! px-0 py-0">
 	<Card.Header class="p-0">
 		<div class="relative h-48 overflow-hidden">
 			<DraftBadgeComponent publishedAt={recipe.publishedAt} class="absolute top-2 left-2 z-10" />
@@ -33,7 +33,7 @@
 					src={recipe.imageUrl}
 					alt={`Image for ${recipe.name}`}
 					loading="lazy"
-					class="h-full w-full object-cover object-center group-hover:scale-102 transition-all duration-300"
+					class="h-full w-full object-cover object-center transition-all duration-300 group-hover:scale-102"
 					onerror={handleImageError}
 				/>
 			{:else if recipe.imageUrl && isImageBroken}

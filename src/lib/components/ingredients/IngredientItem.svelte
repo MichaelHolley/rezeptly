@@ -77,7 +77,7 @@
 	<button
 		type="button"
 		use:dragHandle
-		class="text-muted-foreground hover:text-foreground cursor-grab rounded p-1 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50"
+		class="cursor-grab rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50"
 		aria-label={`Drag ${ingredient.name}`}
 		{disabled}
 	>
