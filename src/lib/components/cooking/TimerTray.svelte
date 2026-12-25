@@ -25,7 +25,7 @@
 					class="flex items-center gap-2 rounded-full py-1.5 pr-1 pl-2 focus-visible:ring-3 focus-visible:ring-orange-400/60 focus-visible:outline-none"
 					aria-label="Show {timer.label}"
 				>
-					<TimerIcon class="size-4" aria-hidden="true" />
+					<TimerIcon class="size-4" />
 					<span class="max-w-36 truncate">{timer.label}</span>
 					<span class="font-semibold tabular-nums">
 						{timer.finished ? "Time's up" : formatClock(timers.remaining(timer))}

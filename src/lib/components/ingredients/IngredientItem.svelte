@@ -125,7 +125,7 @@
 			>
 				<CheckIcon />
 			</Button>
-			<Button type="button" variant="ghost" size="icon-sm" onclick={cancelEdit} title="Cancel edit">
+			<Button variant="ghost" size="icon-sm" onclick={cancelEdit} title="Cancel edit">
 				<XIcon />
 			</Button>
 		</form>
@@ -170,7 +170,6 @@
 		</DropdownMenu.Root>
 		<Button
 			variant="secondary"
-			type="button"
 			size="icon-sm"
 			title="Delete ingredient"
 			{disabled}

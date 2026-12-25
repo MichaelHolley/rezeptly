@@ -20,7 +20,7 @@
 	import XIcon from '@lucide/svelte/icons/x';
 	import { untrack } from 'svelte';
 	import { flip } from 'svelte/animate';
-	import { dragHandle, dragHandleZone, type DndEvent } from 'svelte-dnd-action';
+	import { dragHandle, dragHandleZone } from 'svelte-dnd-action';
 	import IngredientItem from './IngredientItem.svelte';
 
 	const {
@@ -31,10 +31,9 @@
 		editingId,
 		onEditStart,
 		onEditEnd,
-		onItemsConsider,
-		onItemsFinalize,
-		canMoveSectionUp = false,
-		canMoveSectionDown = false,
+		onDrag,
+		canMoveSectionUp,
+		canMoveSectionDown,
 		onMoveSectionUp,
 		onMoveSectionDown,
 		moveTargets,
@@ -49,12 +48,11 @@
 		editingId: number | null;
 		onEditStart: (id: number) => void;
 		onEditEnd: () => void;
-		onItemsConsider: (items: Ingredient[]) => void;
-		onItemsFinalize: (items: Ingredient[]) => void;
-		canMoveSectionUp?: boolean;
-		canMoveSectionDown?: boolean;
-		onMoveSectionUp?: () => void;
-		onMoveSectionDown?: () => void;
+		onDrag: (items: Ingredient[], finalized: boolean) => void;
+		canMoveSectionUp: boolean;
+		canMoveSectionDown: boolean;
+		onMoveSectionUp: () => void;
+		onMoveSectionDown: () => void;
 		moveTargets: { id: number | null; name: string }[];
 		onMoveIngredientUp: (ingredientId: number) => void;
 		onMoveIngredientDown: (ingredientId: number) => void;
@@ -77,11 +75,6 @@
 	function cancelSectionEdit() {
 		renameForm.element?.reset();
 		isEditingSection = false;
-	}
-
-	function handleDnd(event: CustomEvent<DndEvent<Ingredient>>, finalized: boolean) {
-		if (finalized) onItemsFinalize(event.detail.items);
-		else onItemsConsider(event.detail.items);
 	}
 </script>
 
@@ -139,7 +132,6 @@
 						<CheckIcon />
 					</Button>
 					<Button
-						type="button"
 						variant="ghost"
 						size="icon"
 						title="Cancel section edit"
@@ -177,7 +169,6 @@
 					</DropdownMenu.Content>
 				</DropdownMenu.Root>
 				<Button
-					type="button"
 					variant="secondary"
 					size="icon"
 					title="Delete section"
@@ -243,8 +234,8 @@
 			dropTargetStyle: { outline: '2px solid oklch(70.5% 0.213 47.604 / 0.5)' },
 			dragDisabled: isSaving
 		}}
-		onconsider={(event) => handleDnd(event, false)}
-		onfinalize={(event) => handleDnd(event, true)}
+		onconsider={(event) => onDrag(event.detail.items, false)}
+		onfinalize={(event) => onDrag(event.detail.items, true)}
 		aria-label={group.heading ? `${group.heading} ingredient order` : 'Ungrouped ingredient order'}
 	>
 		{#each group.items as ingredient, index (ingredient.id)}

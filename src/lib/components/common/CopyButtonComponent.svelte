@@ -1,23 +1,15 @@
 <script lang="ts">
-	import { Button, type ButtonSize, type ButtonVariant } from '#lib/components/ui/button/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import CopyIcon from '@lucide/svelte/icons/copy';
 
 	type Props = {
 		value: string;
-		label?: string;
-		variant?: ButtonVariant;
-		size?: ButtonSize;
+		label: string;
 		class?: string;
 	};
 
-	const {
-		value,
-		label = 'Copy',
-		variant = 'outline',
-		size = 'icon',
-		class: className
-	}: Props = $props();
+	const { value, label, class: className }: Props = $props();
 
 	let copied = $state(false);
 	let resetTimeout: ReturnType<typeof setTimeout>;
@@ -30,7 +22,7 @@
 	};
 </script>
 
-<Button {variant} {size} class={className} onclick={copy} aria-label={label}>
+<Button variant="outline" size="icon" class={className} onclick={copy} aria-label={label}>
 	{#if copied}
 		<CheckIcon />
 	{:else}

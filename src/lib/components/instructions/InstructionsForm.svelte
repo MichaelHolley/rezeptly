@@ -86,7 +86,7 @@
 	};
 
 	const numberClass =
-		'relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors duration-150 sm:size-10';
+		'relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors sm:size-10';
 </script>
 
 <form
@@ -174,7 +174,7 @@
 					<label
 						class="mt-2 inline-flex items-center gap-2 rounded-full border border-zinc-200 py-1 pr-3 pl-2.5 text-sm text-zinc-500 transition-colors focus-within:border-zinc-400 focus-within:text-zinc-800"
 					>
-						<TimerIcon class="size-4" aria-hidden="true" />
+						<TimerIcon class="size-4" />
 						<span>Timer</span>
 						<input
 							{...withoutValue(updateInstructions.fields.instructions[i].timerMinutes.as('number'))}
@@ -204,7 +204,7 @@
 						'border-2 border-dashed border-zinc-300 group-hover:border-orange-500 group-hover:text-orange-600'
 					)}
 				>
-					<PlusIcon class="size-4" aria-hidden="true" />
+					<PlusIcon class="size-4" />
 				</span>
 				<span class="font-medium">
 					{steps.length === 0 ? 'Add the first step' : 'Add step'}

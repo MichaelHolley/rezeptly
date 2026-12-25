@@ -9,6 +9,7 @@
 	import { viewTransition } from '#lib/utils.js';
 	import ClockIcon from '@lucide/svelte/icons/clock';
 	import UsersIcon from '@lucide/svelte/icons/users';
+	import type { Component } from 'svelte';
 	import { COURSE_ICONS } from './course-icons';
 
 	interface Props {
@@ -24,7 +25,24 @@
 	};
 </script>
 
-<Card.Root class="group h-full gap-0 overflow-hidden bg-white! [background-image:none]! px-0 py-0">
+{#snippet stat(
+	Icon: Component<{ class?: string }>,
+	iconClass: string,
+	label: string,
+	value: string | number | null
+)}
+	<div class="flex min-w-0 items-center gap-2 px-3 py-3.5">
+		<Icon class="size-4 shrink-0 {iconClass}" />
+		<div class="min-w-0">
+			<dt class="text-[9px] leading-none font-medium tracking-wider text-zinc-400 uppercase">
+				{label}
+			</dt>
+			<dd class="mt-1 text-xs leading-tight font-semibold">{value}</dd>
+		</div>
+	</div>
+{/snippet}
+
+<Card.Root class="group h-full gap-0 overflow-hidden bg-none px-0 py-0">
 	<Card.Header class="p-0">
 		<div class="relative h-48 overflow-hidden">
 			<DraftBadgeComponent publishedAt={recipe.publishedAt} class="absolute top-2 left-2 z-10" />
@@ -36,13 +54,9 @@
 					class="h-full w-full object-cover object-center transition-all duration-300 group-hover:scale-102"
 					onerror={handleImageError}
 				/>
-			{:else if recipe.imageUrl && isImageBroken}
-				<div class="flex h-full justify-center bg-neutral-50">
-					<ImagePlaceholderComponent variant="broken" />
-				</div>
 			{:else}
 				<div class="flex h-full justify-center bg-neutral-50">
-					<ImagePlaceholderComponent />
+					<ImagePlaceholderComponent variant={recipe.imageUrl ? 'broken' : 'empty'} />
 				</div>
 			{/if}
 		</div>
@@ -73,42 +87,23 @@
 			]}
 		>
 			{#if recipe.durationMinutes != null}
-				<div class="flex min-w-0 items-center gap-2 px-3 py-3.5">
-					<ClockIcon class="size-4 shrink-0 text-orange-600" aria-hidden="true" />
-					<div class="min-w-0">
-						<dt class="text-[9px] leading-none font-medium tracking-wider text-zinc-400 uppercase">
-							Ready in
-						</dt>
-						<dd class="mt-1 text-xs leading-tight font-semibold">
-							{formatDuration(recipe.durationMinutes)}
-						</dd>
-					</div>
-				</div>
+				{@render stat(
+					ClockIcon,
+					'text-orange-600',
+					'Ready in',
+					formatDuration(recipe.durationMinutes)
+				)}
 			{/if}
 			{#if recipe.portions != null}
-				<div class="flex min-w-0 items-center gap-2 px-3 py-3.5">
-					<UsersIcon class="size-4 shrink-0 text-zinc-500" aria-hidden="true" />
-					<div class="min-w-0">
-						<dt class="text-[9px] leading-none font-medium tracking-wider text-zinc-400 uppercase">
-							Portions
-						</dt>
-						<dd class="mt-1 text-xs leading-tight font-semibold">{recipe.portions}</dd>
-					</div>
-				</div>
+				{@render stat(UsersIcon, 'text-zinc-500', 'Portions', recipe.portions)}
 			{/if}
 			{#if recipe.course != null}
-				{@const CourseIcon = COURSE_ICONS[recipe.course]}
-				<div class="flex min-w-0 items-center gap-2 px-3 py-3.5">
-					<CourseIcon class="size-4 shrink-0 text-zinc-500" />
-					<div class="min-w-0">
-						<dt class="text-[9px] leading-none font-medium tracking-wider text-zinc-400 uppercase">
-							Course
-						</dt>
-						<dd class="mt-1 text-xs leading-tight font-semibold">
-							{COURSE_LABELS[recipe.course]}
-						</dd>
-					</div>
-				</div>
+				{@render stat(
+					COURSE_ICONS[recipe.course],
+					'text-zinc-500',
+					'Course',
+					COURSE_LABELS[recipe.course]
+				)}
 			{/if}
 		</dl>
 	{/if}
