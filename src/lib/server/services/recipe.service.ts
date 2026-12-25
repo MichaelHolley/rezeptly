@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { and, asc, count, eq, ilike, inArray, like, ne, or, sql, type SQL } from 'drizzle-orm';
-import { db } from '../db';
+import { db, type Tx } from '../db';
 import { instructions, recipes, recipesToTags, tags } from '../db/schema';
 import type {
 	NewInstruction,
@@ -45,8 +45,6 @@ export type RecipeFilter = {
 /** Escapes ILIKE wildcards so a user-supplied term matches literally. */
 const escapeLike = (term: string) => term.replace(/[\\%_]/g, '\\$&');
 
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
-
 const recipeDetailRelations = {
 	...orderedIngredientRelations,
 	instructions: { orderBy: [asc(instructions.stepOrder)] },
@@ -72,6 +70,13 @@ const resolveUniqueSlug = async (tx: Tx, base: string, excludeId?: RecipeId): Pr
 	while (slugs.has(`${base}-${suffix}`)) suffix++;
 
 	return `${base}-${suffix}`;
+};
+
+const linkTags = async (tx: Tx, recipeId: number, inputs: TagInput[]): Promise<void> => {
+	const resolvedTags = await upsertTags(tx, inputs);
+	if (!resolvedTags.length) return;
+
+	await tx.insert(recipesToTags).values(resolvedTags.map((tag) => ({ recipeId, tagId: tag.id })));
 };
 
 const buildRecipeWhere = (filter?: RecipeFilter, options?: ReadOptions): SQL | undefined => {
@@ -217,18 +222,7 @@ export const createRecipe = async (
 			await tx.insert(instructions).values(newInstructions);
 		}
 
-		if (data.tags && data.tags.length > 0) {
-			const resolvedTags = await upsertTags(tx, data.tags);
-
-			if (resolvedTags.length > 0) {
-				await tx.insert(recipesToTags).values(
-					resolvedTags.map((tag) => ({
-						recipeId: createdRecipe.id,
-						tagId: tag.id
-					}))
-				);
-			}
-		}
+		await linkTags(tx, createdRecipe.id, data.tags);
 
 		return createdRecipe;
 	});
@@ -278,19 +272,7 @@ export const updateRecipe = async (
 		// Only update tags if explicitly provided
 		if (data.tags !== undefined) {
 			await tx.delete(recipesToTags).where(eq(recipesToTags.recipeId, updatedRecipe.id));
-
-			if (data.tags.length > 0) {
-				const resolvedTags = await upsertTags(tx, data.tags);
-
-				if (resolvedTags.length > 0) {
-					await tx.insert(recipesToTags).values(
-						resolvedTags.map((tag) => ({
-							recipeId: updatedRecipe.id,
-							tagId: tag.id
-						}))
-					);
-				}
-			}
+			await linkTags(tx, updatedRecipe.id, data.tags);
 		}
 
 		return updatedRecipe;
@@ -316,23 +298,26 @@ export const setRecipePublished = async (id: RecipeId, published: boolean): Prom
 export const attachRecipeImageIfMissing = async (
 	id: RecipeId,
 	imageUrl: string
-): Promise<Recipe | null> => {
+): Promise<boolean> => {
 	const [recipe] = await db
 		.update(recipes)
 		.set({ imageUrl })
 		.where(and(eq(recipes.id, id), sql`${recipes.imageUrl} is null`))
-		.returning();
+		.returning({ id: recipes.id });
 
-	return recipe ?? null;
+	return Boolean(recipe);
 };
 
 export const deleteRecipe = async (id: RecipeId): Promise<void> => {
-	// Get recipe to find image URL before deletion (getRecipeById throws if not found)
-	const recipe = await getRecipeById(id, { includeDrafts: true });
+	const [recipe] = await db
+		.delete(recipes)
+		.where(eq(recipes.id, id))
+		.returning({ imageUrl: recipes.imageUrl });
 
-	await db.delete(recipes).where(eq(recipes.id, id));
+	if (!recipe) {
+		error(404, `Recipe with ID ${id} not found`, { code: 'NOT_FOUND' });
+	}
 
-	// Delete associated image from Vercel Blob
 	if (recipe.imageUrl) {
 		await deleteImage(recipe.imageUrl);
 	}

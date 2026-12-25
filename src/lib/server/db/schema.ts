@@ -1,4 +1,5 @@
 import { COURSES } from '#lib/shared/course.js';
+import { TAG_CATEGORIES } from '#lib/shared/tags.js';
 import { relations } from 'drizzle-orm';
 import {
 	index,
@@ -12,7 +13,7 @@ import {
 	unique
 } from 'drizzle-orm/pg-core';
 
-export const tagCategoryEnum = pgEnum('tag_category', ['type', 'cuisine', 'nutrition', 'diet']);
+export const tagCategoryEnum = pgEnum('tag_category', TAG_CATEGORIES);
 
 export const recipeCourseEnum = pgEnum('recipe_course', COURSES);
 
@@ -121,10 +122,6 @@ export const tags = pgTable(
 		unique('tags_slug_category_unique').on(t.slug, t.category)
 	]
 );
-
-export const tagsRelations = relations(tags, ({ many }) => ({
-	recipesToTags: many(recipesToTags)
-}));
 
 export const recipesToTags = pgTable(
 	'recipes_to_tags',
