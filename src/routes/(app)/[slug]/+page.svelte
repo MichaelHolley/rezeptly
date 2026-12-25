@@ -35,7 +35,7 @@
 	let fileUploadInput = $state<HTMLInputElement | null>(null);
 	let fileUploadFormSubmitButton = $state<HTMLButtonElement | null>(null);
 	let showInstructionsForm = $state(false);
-	let isImageBroken = $state(false);
+	let brokenImageUrl = $state<string | null>(null);
 	const doneSteps = new SvelteSet<number>();
 	let isDragOver = $state(false);
 
@@ -51,10 +51,7 @@
 	};
 
 	const recipe = $derived(await getRecipeBySlug(params.slug));
-
-	const handleImageError = () => {
-		isImageBroken = true;
-	};
+	const isImageBroken = $derived(recipe.imageUrl === brokenImageUrl);
 
 	const handleDeleteImage = async (recipeId: number) => {
 		const query = getRecipeBySlug(params.slug);
@@ -199,60 +196,41 @@
 	</div>
 
 	<div class="mt-12">
-		{#if recipe.imageUrl && !isImageBroken}
-			<div class="flex flex-row gap-4">
-				<a href={recipe.imageUrl} target="_blank" rel="noopener noreferrer" class="relative">
-					<img
-						src={recipe.imageUrl}
-						alt={`Image for ${recipe.name}`}
-						class="h-52 rounded-sm shadow-sm"
-						onerror={handleImageError}
-					/>
-					{#if PermissionsStore.canEdit}
-						<button
-							class="absolute top-2 right-2"
-							onclick={async (e) => {
-								e.preventDefault();
-								await handleDeleteImage(recipe.id);
-							}}
-							disabled={!!deleteRecipeImage.pending}
-						>
-							<div class="rounded bg-zinc-200/70 p-1">
-								{#if !!deleteRecipeImage.pending}
-									<Spinner class="size-4" />
-								{:else}
-									<TrashIcon class="size-4 stroke-zinc-700" />
-								{/if}
-							</div>
-						</button>
-					{/if}
-				</a>
-			</div>
-		{:else if recipe.imageUrl && isImageBroken}
-			<div class="flex flex-row gap-4">
-				<div
-					class="relative flex size-48 items-center justify-center rounded-sm border bg-zinc-50 shadow-sm"
-				>
-					<ImagePlaceholderComponent variant="broken" />
-					{#if PermissionsStore.canEdit}
-						<button
-							class="absolute top-2 right-2"
-							onclick={async (e) => {
-								e.preventDefault();
-								await handleDeleteImage(recipe.id);
-							}}
-							disabled={!!deleteRecipeImage.pending}
-						>
-							<div class="rounded bg-zinc-200/70 p-1">
-								{#if !!deleteRecipeImage.pending}
-									<Spinner class="size-4" />
-								{:else}
-									<TrashIcon class="size-4 stroke-zinc-700" />
-								{/if}
-							</div>
-						</button>
-					{/if}
-				</div>
+		{#if recipe.imageUrl}
+			<div class="relative w-fit">
+				{#if isImageBroken}
+					<div
+						class="flex size-48 items-center justify-center rounded-sm border bg-zinc-50 shadow-sm"
+					>
+						<ImagePlaceholderComponent variant="broken" />
+					</div>
+				{:else}
+					<a href={recipe.imageUrl} target="_blank" rel="noopener noreferrer" class="block">
+						<img
+							src={recipe.imageUrl}
+							alt={`Image for ${recipe.name}`}
+							class="h-52 rounded-sm shadow-sm"
+							onerror={() => (brokenImageUrl = recipe.imageUrl)}
+						/>
+					</a>
+				{/if}
+				{#if PermissionsStore.canEdit}
+					<button
+						type="button"
+						class="absolute top-2 right-2"
+						aria-label="Delete image"
+						onclick={() => handleDeleteImage(recipe.id)}
+						disabled={!!deleteRecipeImage.pending}
+					>
+						<div class="rounded bg-zinc-200/70 p-1">
+							{#if deleteRecipeImage.pending}
+								<Spinner class="size-4" />
+							{:else}
+								<TrashIcon class="size-4 stroke-zinc-700" />
+							{/if}
+						</div>
+					</button>
+				{/if}
 			</div>
 		{:else if PermissionsStore.canEdit}
 			<div class="flex items-center gap-3">

@@ -63,3 +63,12 @@ export const deleteImage = async (url: string): Promise<void> => {
 
 	await del(url, { token: BLOB_READ_WRITE_TOKEN });
 };
+
+/** For files no recipe points at anymore: the cleanup cron retries a failed delete, so it is only logged. */
+export const deleteUnreferencedImage = async (url: string): Promise<void> => {
+	try {
+		await deleteImage(url);
+	} catch (error) {
+		console.error('Deleting an unreferenced image failed', error);
+	}
+};
