@@ -1,4 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/server';
+import { version } from '../../../../package.json';
 import { registerGetRecipe, registerListRecipes, registerListTags } from './tools';
 
 /**
@@ -10,7 +11,7 @@ export function createMcpServer(baseUrl: string): McpServer {
 		{
 			name: 'rezeptly',
 			title: 'rezeptly',
-			version: '1.4.0',
+			version,
 			websiteUrl: baseUrl,
 			description: 'Browse and read recipes from a rezeptly collection.',
 			icons: [{ src: `${baseUrl}/favicon.svg`, mimeType: 'image/svg+xml', sizes: ['any'] }]
