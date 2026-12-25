@@ -277,7 +277,11 @@
 
 		<p class="sr-only" aria-live="polite">{announcement}</p>
 		<Sheet.Footer>
-			<Sheet.Close><Button type="button">Close</Button></Sheet.Close>
+			<Sheet.Close>
+				{#snippet child({ props })}
+					<Button {...props} class="self-center">Close</Button>
+				{/snippet}
+			</Sheet.Close>
 		</Sheet.Footer>
 	</Sheet.Content>
 </Sheet.Root>

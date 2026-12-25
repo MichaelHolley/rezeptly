@@ -1,30 +1,34 @@
 <script lang="ts">
-	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Badge, badgeVariants } from '#lib/components/ui/badge/index.js';
 	import { cn, viewTransition } from '#lib/utils.js';
 	import type { Snippet } from 'svelte';
 
 	const {
 		onSelect,
-		active,
+		label,
 		children,
 		viewTransitionName,
 		class: className
 	}: {
-		active?: boolean;
 		onSelect?: () => void;
-		children?: Snippet;
+		label?: string;
+		children: Snippet;
 		viewTransitionName?: string;
 		class?: string;
 	} = $props();
 </script>
 
-<Badge
-	variant={active ? 'default' : 'secondary'}
-	class={cn(onSelect && 'hover:cursor-pointer', className)}
-	onclick={onSelect}
-	{@attach viewTransition(viewTransitionName)}
->
-	{#if children}
+{#if onSelect}
+	<button
+		type="button"
+		class={cn(badgeVariants({ variant: 'secondary' }), 'hover:cursor-pointer', className)}
+		aria-label={label}
+		onclick={onSelect}
+	>
 		{@render children()}
-	{/if}
-</Badge>
+	</button>
+{:else}
+	<Badge variant="secondary" class={className} {@attach viewTransition(viewTransitionName)}>
+		{@render children()}
+	</Badge>
+{/if}

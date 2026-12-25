@@ -111,7 +111,7 @@
 			<InputGroup.Addon align="inline-start">
 				<div class="flex flex-row flex-wrap gap-2">
 					{#each tags as tag (tag)}
-						<TagComponent onSelect={() => removeTag(tag)}>
+						<TagComponent label={`Remove ${tag}`} onSelect={() => removeTag(tag)}>
 							{tag}
 							<XIcon />
 						</TagComponent>
@@ -123,13 +123,17 @@
 	<div class="flex flex-row flex-wrap gap-2">
 		<p class="text-neutral-500"><small>Suggestions:</small></p>
 		{#each aiSuggestedTags as tag (tag)}
-			<TagComponent class="outline-2 outline-ai/50" onSelect={() => addTag(tag)}>
+			<TagComponent
+				class="outline-2 outline-ai/50"
+				label={`Add ${tag}`}
+				onSelect={() => addTag(tag)}
+			>
 				{tag}
 				<PlusIcon class="text-ai" />
 			</TagComponent>
 		{/each}
 		{#each recommendedTags as tag (tag)}
-			<TagComponent onSelect={() => addTag(tag)}>
+			<TagComponent label={`Add ${tag}`} onSelect={() => addTag(tag)}>
 				{tag}
 				<PlusIcon class="text-orange-500" />
 			</TagComponent>

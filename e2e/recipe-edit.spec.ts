@@ -75,7 +75,7 @@ test('groups and reorders ingredients', async ({ page }) => {
 	await sauce.getByTitle('Edit section').click();
 	await sauce.getByLabel('Section name').fill('Tomato sauce');
 	await sauce.getByTitle('Save section name').click();
-	await page.locator('button[data-slot="button"]', { hasText: 'Close' }).click();
+	await page.locator('[data-slot="sheet-footer"]').getByRole('button', { name: 'Close' }).click();
 
 	await expect(page.getByRole('heading', { name: 'Tomato sauce' }).first()).toBeVisible();
 	await page.reload();
