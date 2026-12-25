@@ -16,6 +16,7 @@ import { ingredientNameGroups } from '#lib/shared/ingredients.js';
 import { TAG_CATEGORIES } from '#lib/shared/tags.js';
 import { userCanWrite } from '#lib/server/auth/permissions.js';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
+import { error } from '@sveltejs/kit';
 import {
 	convertToModelMessages,
 	generateImage,
@@ -150,18 +151,6 @@ const extractionSchema = z.object({
 
 export type ExtractedRecipeData = z.infer<typeof extractionSchema>;
 
-const EMPTY_EXTRACTION: ExtractedRecipeData = {
-	isRecipe: false,
-	name: '',
-	description: '',
-	course: null,
-	durationMinutes: null,
-	portions: null,
-	tags: [],
-	ingredients: [],
-	instructions: []
-};
-
 const SYSTEM_PROMPT = [
 	'You are a recipe parser. Extract a complete recipe from the image.',
 	'If the image does not show a recipe, set isRecipe to false and leave every other field empty — never invent a recipe.',
@@ -195,7 +184,7 @@ export async function extractRecipeFromImage(
 	const modelName = OPENROUTER_MODEL_NAME;
 
 	if (!apiKey || !modelName) {
-		return EMPTY_EXTRACTION;
+		error(503, 'Recipe image import is not configured', { code: 'CONFIGURATION_ERROR' });
 	}
 
 	const openrouter = createOpenRouter({ apiKey });

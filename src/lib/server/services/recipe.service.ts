@@ -13,7 +13,7 @@ import type {
 	TagInput
 } from '../types';
 import type { RecipeCourse } from '#lib/shared/course.js';
-import { deleteImage } from './image.service';
+import { deleteUnreferencedImage } from './image.service';
 import {
 	groupIngredients,
 	type IngredientNameGroup,
@@ -240,7 +240,7 @@ export const updateRecipe = async (
 	id: RecipeId,
 	data: Partial<NewRecipe> & { tags?: TagInput[] }
 ): Promise<Recipe> => {
-	const updatedRecipe = await db.transaction(async (tx) => {
+	const { updatedRecipe, previousImageUrl } = await db.transaction(async (tx) => {
 		const [currentRecipe] = await tx.select().from(recipes).where(eq(recipes.id, id));
 
 		if (!currentRecipe) {
@@ -270,11 +270,6 @@ export const updateRecipe = async (
 			.where(eq(recipes.id, id))
 			.returning();
 
-		// Delete old image if it's being replaced
-		if (currentRecipe?.imageUrl && data.imageUrl && currentRecipe.imageUrl !== data.imageUrl) {
-			await deleteImage(currentRecipe.imageUrl);
-		}
-
 		// Only update tags if explicitly provided
 		if (data.tags !== undefined) {
 			await tx.delete(recipesToTags).where(eq(recipesToTags.recipeId, updatedRecipe.id));
@@ -293,8 +288,12 @@ export const updateRecipe = async (
 			}
 		}
 
-		return updatedRecipe;
+		return { updatedRecipe, previousImageUrl: currentRecipe.imageUrl };
 	});
+
+	if (previousImageUrl && previousImageUrl !== updatedRecipe.imageUrl) {
+		await deleteUnreferencedImage(previousImageUrl);
+	}
 
 	return updatedRecipe;
 };
@@ -334,6 +333,6 @@ export const deleteRecipe = async (id: RecipeId): Promise<void> => {
 
 	// Delete associated image from Vercel Blob
 	if (recipe.imageUrl) {
-		await deleteImage(recipe.imageUrl);
+		await deleteUnreferencedImage(recipe.imageUrl);
 	}
 };

@@ -4,6 +4,8 @@ import { error } from '@sveltejs/kit';
 import { del, put } from '@vercel/blob';
 import sharp from 'sharp';
 
+const UNREFERENCED_DELETE_TIMEOUT_MS = 5_000;
+
 export const validateImageFile = (file: File): void => {
 	const allowedTypes = PUBLIC_UPLOAD_ALLOWED_TYPES.split(',');
 
@@ -58,8 +60,32 @@ export const uploadImage = async (file: File): Promise<string> => {
 	return blob.url;
 };
 
-export const deleteImage = async (url: string): Promise<void> => {
+export const deleteImage = async (url: string, abortSignal?: AbortSignal): Promise<void> => {
 	if (!url) return;
 
-	await del(url, { token: BLOB_READ_WRITE_TOKEN });
+	await del(url, { token: BLOB_READ_WRITE_TOKEN, abortSignal });
+};
+
+/**
+ * For files no recipe points at anymore: the cleanup cron retries a failed delete, so it is only logged.
+ * The deadline is needed because `del` retries for minutes and ignores its abort signal while waiting between attempts.
+ */
+export const deleteUnreferencedImage = async (url: string): Promise<void> => {
+	const controller = new AbortController();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+
+	const deadline = new Promise<never>((_, reject) => {
+		timer = setTimeout(() => {
+			reject(new Error('Timed out'));
+			controller.abort();
+		}, UNREFERENCED_DELETE_TIMEOUT_MS);
+	});
+
+	try {
+		await Promise.race([deleteImage(url, controller.signal), deadline]);
+	} catch (error) {
+		console.error('Deleting an unreferenced image failed', error);
+	} finally {
+		clearTimeout(timer);
+	}
 };
