@@ -21,7 +21,7 @@ const MAX_PORTIONS = 99;
 const MAX_TIMER_MINUTES = 1440;
 
 function snapToDurationBucket(minutes: number | null): number | null {
-	if (minutes == null || !Number.isFinite(minutes)) return null;
+	if (minutes === null) return null;
 
 	return DURATION_BUCKETS.reduce((nearest, bucket) =>
 		Math.abs(bucket - minutes) < Math.abs(nearest - minutes) ? bucket : nearest
@@ -35,14 +35,14 @@ function clampPortions(portions: number | null): number | null {
 	return portions;
 }
 
-function normalizeTimerMinutes(minutes: number | null | undefined): number | null {
-	if (minutes == null || !Number.isFinite(minutes)) return null;
+function normalizeTimerMinutes(minutes: number | null): number | null {
+	if (minutes === null) return null;
 
 	const rounded = Math.round(minutes);
 	return rounded >= 1 && rounded <= MAX_TIMER_MINUTES ? rounded : null;
 }
 
-function emptyToNull(value: string | null | undefined): string | null {
+function emptyToNull(value: string | null): string | null {
 	return value?.trim() || null;
 }
 
@@ -67,7 +67,7 @@ export function buildInstructions(
 	sections: ExtractedRecipeData['instructions']
 ): RecipeInput['instructions'] {
 	return sections
-		.filter((section) => section.instructions?.trim())
+		.filter((section) => section.instructions.trim())
 		.map((section, index) => ({
 			heading: emptyToNull(section.heading),
 			instructions: section.instructions.trim(),
@@ -78,7 +78,7 @@ export function buildInstructions(
 
 export function buildRecipeInput(extracted: ExtractedRecipeData, existingTags: Tag[]): RecipeInput {
 	return {
-		name: extracted.name?.trim() ?? '',
+		name: extracted.name.trim(),
 		description: emptyToNull(extracted.description),
 		course: extracted.course,
 		durationMinutes: snapToDurationBucket(extracted.durationMinutes),
