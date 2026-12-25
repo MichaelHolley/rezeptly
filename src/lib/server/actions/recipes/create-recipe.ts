@@ -13,7 +13,6 @@ export const createRecipe = async ({
 	tagCuisine,
 	tagNutrition,
 	tagDiet,
-	imageUrl,
 	importImage,
 	course,
 	durationMinutes
@@ -29,7 +28,6 @@ export const createRecipe = async ({
 	return recipeService.createRecipe({
 		name,
 		description,
-		imageUrl,
 		course: course ?? null,
 		durationMinutes: durationMinutes ?? null,
 		ingredientGroups: buildIngredientGroups(extracted.ingredients),

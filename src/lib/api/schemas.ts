@@ -1,6 +1,6 @@
 import { COURSES } from '#lib/shared/course.js';
 import { durationMinutesSchema } from '#lib/shared/duration.js';
-import { tagCategoryEnum } from '#lib/server/db/schema.js';
+import { TAG_CATEGORIES } from '#lib/shared/tags.js';
 import { z } from 'zod';
 
 const idSchema = z
@@ -22,13 +22,12 @@ export type IngredientSectionId = z.output<typeof ingredientSectionIdSchema>;
 export type TagId = z.output<typeof tagIdSchema>;
 
 export const recipeDetailsSchema = z.object({
-	name: z.string().trim().min(1, 'Name is required').nonoptional(),
-	description: z.string().trim().min(1, 'Description is required').nonoptional(),
-	tagType: z.array(z.string()).optional().default([]),
-	tagCuisine: z.array(z.string()).optional().default([]),
-	tagNutrition: z.array(z.string()).optional().default([]),
-	tagDiet: z.array(z.string()).optional().default([]),
-	imageUrl: z.string().optional(),
+	name: z.string().trim().min(1, 'Name is required'),
+	description: z.string().trim().min(1, 'Description is required'),
+	tagType: z.array(z.string()).default([]),
+	tagCuisine: z.array(z.string()).default([]),
+	tagNutrition: z.array(z.string()).default([]),
+	tagDiet: z.array(z.string()).default([]),
 	course: z.enum(COURSES).optional(),
 	durationMinutes: durationMinutesSchema.optional()
 });
@@ -37,4 +36,4 @@ export const ingredientNameSchema = z.string().trim().min(1, 'Name is required')
 export const ingredientSectionNameSchema = z.string().trim().min(1, 'Section name is required');
 
 export const tagNameSchema = z.string().trim().min(1, 'Name is required');
-export const tagCategorySchema = z.enum(tagCategoryEnum.enumValues);
+export const tagCategorySchema = z.enum(TAG_CATEGORIES);
