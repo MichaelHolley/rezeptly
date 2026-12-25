@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { login } from '#lib/api/auth/auth.remote.js';
+	import FormError from '#lib/components/common/FormError.svelte';
 	import RezeptlyHeader from '#lib/components/common/navigation/RezeptlyHeaderComponent.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -40,9 +41,7 @@
 			{...login.fields.password.as('password')}
 			disabled={!!login.pending}
 		/>
-		{#if errorMessage}
-			<p class="text-center text-sm text-red-500">{errorMessage}</p>
-		{/if}
+		<FormError message={errorMessage} class="text-center" />
 		<div class="flex flex-row justify-center gap-2">
 			<Button href="/" variant="outline"><ChevronLeft />Back</Button>
 			<Button type="submit" disabled={!!login.pending}><LoginIcon />Login</Button>

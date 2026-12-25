@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { deleteTag } from '#lib/api/tags/tags.remote.js';
+	import { deleteTag, getAvailableTags } from '#lib/api/tags/tags.remote.js';
+	import FormError from '#lib/components/common/FormError.svelte';
 	import SingleSelectComponent from '#lib/components/common/SingleSelectComponent.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { toAppError } from '#lib/shared/error.js';
 	import { getTagCategoryLabel } from '#lib/shared/tags.js';
-	import { AvailableTagsStore } from '#lib/store/available-tags.svelte.js';
 	import TrashIcon from '@lucide/svelte/icons/trash-2';
 	import XIcon from '@lucide/svelte/icons/x';
 
@@ -25,7 +25,7 @@
 	let targetTagId = $state<number | null>(null);
 	let errorMessage = $state<string | null>(null);
 
-	const targetTags = $derived(AvailableTagsStore.tags.filter((t) => t.id !== tagId));
+	const targetTags = $derived((getAvailableTags().current ?? []).filter((t) => t.id !== tagId));
 	const canMigrate = $derived(recipeCount > 0 && targetTags.length > 0);
 	const targetOptions = $derived(
 		targetTags.map((t) => ({
@@ -95,9 +95,7 @@
 					/>
 				</div>
 			{/if}
-			{#if errorMessage}
-				<p role="alert" class="mt-4 text-sm text-destructive">{errorMessage}</p>
-			{/if}
+			<FormError message={errorMessage} class="mt-4" />
 			<Dialog.Footer class="mt-4 flex-row justify-between sm:justify-end">
 				<Dialog.Close
 					class={buttonVariants({ variant: 'secondary' })}

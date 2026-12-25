@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { createRecipe } from '#lib/api/recipes/recipes.remote.js';
 	import FieldIssues from '#lib/components/common/FieldIssues.svelte';
+	import FormError from '#lib/components/common/FormError.svelte';
 	import BreadcrumbComponent from '#lib/components/common/navigation/BreadcrumbComponent.svelte';
 	import SingleSelectComponent from '#lib/components/common/SingleSelectComponent.svelte';
 	import CategoryTagInputComponent from '#lib/components/recipes/CategoryTagInputComponent.svelte';
@@ -9,8 +10,9 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import type { TagCategory } from '#lib/server/types.js';
 	import type { RecipeCourse } from '#lib/shared/course.js';
-	import { DURATION_BUCKETS, formatDuration } from '#lib/shared/duration.js';
+	import { DURATION_OPTIONS } from '#lib/shared/duration.js';
 	import { toAppError } from '#lib/shared/error.js';
 	import { PUBLIC_UPLOAD_ALLOWED_TYPES } from '$app/env/public';
 	import type { PageData } from './$types';
@@ -19,10 +21,12 @@
 	let { data }: { data: PageData } = $props();
 
 	let errorMessage = $state<string | null>(null);
-	let typeTags = $state<string[]>([]);
-	let cuisineTags = $state<string[]>([]);
-	let nutritionTags = $state<string[]>([]);
-	let dietTags = $state<string[]>([]);
+	let tags = $state<Record<TagCategory, string[]>>({
+		type: [],
+		cuisine: [],
+		nutrition: [],
+		diet: []
+	});
 	let durationMinutes = $state<number | null>(null);
 	let course = $state<RecipeCourse | null>(null);
 	let importImageName = $state<string | null>(null);
@@ -39,11 +43,6 @@
 		importImageInput.files = dt.files;
 		importImageName = file.name;
 	};
-
-	const durationOptions = DURATION_BUCKETS.map((min) => ({
-		value: min,
-		label: formatDuration(min)!
-	}));
 </script>
 
 <svelte:head>
@@ -62,7 +61,7 @@
 		}
 	})}
 	enctype="multipart/form-data"
-	class="flex flex-col gap-4"
+	class="flex max-w-lg flex-col gap-4"
 >
 	<div class="form-group">
 		<Label for="name">Name</Label>
@@ -82,7 +81,7 @@
 	<div class="flex flex-row flex-wrap gap-2">
 		<SingleSelectComponent
 			label="Duration"
-			options={durationOptions}
+			options={DURATION_OPTIONS}
 			value={durationMinutes}
 			onchange={(v) => (durationMinutes = v)}
 		/>
@@ -94,19 +93,7 @@
 	{#if course != null}
 		<input {...createRecipe.fields.course.as('hidden', course)} />
 	{/if}
-	<CategoryTagInputComponent bind:typeTags bind:cuisineTags bind:nutritionTags bind:dietTags />
-	{#each typeTags as tag, i (tag)}
-		<input {...createRecipe.fields.tagType[i].as('hidden', tag)} />
-	{/each}
-	{#each cuisineTags as tag, i (tag)}
-		<input {...createRecipe.fields.tagCuisine[i].as('hidden', tag)} />
-	{/each}
-	{#each nutritionTags as tag, i (tag)}
-		<input {...createRecipe.fields.tagNutrition[i].as('hidden', tag)} />
-	{/each}
-	{#each dietTags as tag, i (tag)}
-		<input {...createRecipe.fields.tagDiet[i].as('hidden', tag)} />
-	{/each}
+	<CategoryTagInputComponent bind:tags fields={createRecipe.fields} />
 	{#if data.features.imageImport}
 		<div class="form-group mt-6">
 			<input
@@ -141,9 +128,7 @@
 			</button>
 		</div>
 	{/if}
-	{#if errorMessage}
-		<p role="alert" class="text-sm text-destructive">{errorMessage}</p>
-	{/if}
+	<FormError message={errorMessage} />
 	<div class="flex flex-row justify-end">
 		<Button type="submit" disabled={!!createRecipe.pending}>+ Create</Button>
 	</div>
