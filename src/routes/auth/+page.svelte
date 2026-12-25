@@ -5,19 +5,17 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { toAppError } from '#lib/shared/error.js';
-	import { PermissionsStore } from '#lib/store/roles.svelte.js';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import LoginIcon from '@lucide/svelte/icons/log-in';
-	import { onMount } from 'svelte';
-
-	onMount(() => {
-		PermissionsStore.resetRoles();
-	});
 
 	const returnTo = page.url.searchParams.get('returnTo') || '/';
 
 	let errorMessage = $state<string | undefined>();
 </script>
+
+<svelte:head>
+	<title>rezeptly</title>
+</svelte:head>
 
 <div class="mx-auto mt-5 max-w-sm">
 	<div class="flex flex-row justify-center">

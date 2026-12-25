@@ -45,7 +45,8 @@ test('keeps write permissions after a full page reload', async ({ page }) => {
 
 	const slug = await createRecipe(page, uniqueName('E2E Auth Reload'), { published: true });
 
-	await page.goto(`/${slug}`);
+	const response = await page.goto(`/${slug}`);
+	expect(await response!.text()).toContain('Edit Recipe Details');
 
 	await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Drafts' })).toBeVisible();
@@ -58,9 +59,11 @@ test('keeps write permissions after a full page reload', async ({ page }) => {
 test('logs out and loses access to protected routes', async ({ page }) => {
 	await login(page);
 	await expect(page).toHaveURL('/');
+	await createRecipe(page, uniqueName('E2E Logout Draft'));
 
 	await page.getByRole('button', { name: 'Logout' }).click();
 
+	await expect(page).toHaveURL('/');
 	await expect(page.getByRole('link', { name: 'Login' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Logout' })).toHaveCount(0);
 

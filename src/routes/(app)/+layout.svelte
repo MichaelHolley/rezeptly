@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { logout } from '#lib/api/auth/auth.remote.js';
 	import { getAvailableTags } from '#lib/api/tags/tags.remote.js';
@@ -24,10 +25,6 @@
 	let menuOpen = $state(false);
 
 	$effect(() => {
-		PermissionsStore.roles = data.roles;
-	});
-
-	$effect(() => {
 		AvailableTagsStore.tags = availableTags.current || [];
 	});
 
@@ -46,7 +43,8 @@
 		menuOpen = false;
 		try {
 			await logout();
-			PermissionsStore.resetRoles();
+			await goto('/');
+			await refreshAll();
 		} catch (error) {
 			reportError(error);
 		}
