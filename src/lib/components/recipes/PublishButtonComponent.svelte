@@ -31,7 +31,7 @@
 		onclick={togglePublished}
 	>
 		{#if !!setRecipePublished.pending}
-			<Spinner class="size-4" />
+			<Spinner />
 		{:else if isDraft}
 			<SendIcon />
 		{:else}
