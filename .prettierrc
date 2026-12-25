@@ -7,22 +7,10 @@
 	"tailwindStylesheet": "./src/app.css",
 	"overrides": [
 		{
-			"files": "*.svelte",
-			"options": {
-				"parser": "svelte"
-			}
-		},
-		{
 			"files": "*.json",
 			"options": {
 				"useTabs": false,
 				"tabWidth": 2
-			}
-		},
-		{
-			"files": "*.html",
-			"options": {
-				"parser": "html"
 			}
 		}
 	]
