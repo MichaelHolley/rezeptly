@@ -12,9 +12,7 @@
 			{#if group.heading}<h4 class="font-semibold">{group.heading}</h4>{/if}
 			<ul class="flex flex-col gap-2">
 				{#each group.items as ingredient (ingredient.id)}
-					<li class="flex flex-row items-center justify-between gap-6">
-						<span class="grow text-sm leading-snug text-wrap text-zinc-700">{ingredient.name}</span>
-					</li>
+					<li class="text-sm leading-snug text-wrap text-zinc-700">{ingredient.name}</li>
 				{/each}
 			</ul>
 		</section>

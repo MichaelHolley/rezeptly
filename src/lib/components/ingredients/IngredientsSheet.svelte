@@ -146,6 +146,29 @@
 	}
 </script>
 
+{#snippet ingredientBlock(group: IngredientGroup, index: number)}
+	<IngredientBlock
+		{group}
+		{recipeId}
+		{isSaving}
+		{editingId}
+		onEditStart={(id) => (editingId = id)}
+		onEditEnd={() => (editingId = null)}
+		{recipeSlug}
+		onDrag={(items, finalized) => handleIngredientDnd(group.id, items, finalized)}
+		canMoveSectionUp={index > 1}
+		canMoveSectionDown={index < groups.length - 1}
+		onMoveSectionUp={() => moveSection(group.id!, -1)}
+		onMoveSectionDown={() => moveSection(group.id!, 1)}
+		moveTargets={groups
+			.filter(({ id }) => id !== group.id)
+			.map(({ id, heading }) => ({ id, name: heading ?? 'Ungrouped' }))}
+		onMoveIngredientUp={(id) => moveIngredientWithin(group.id, id, -1)}
+		onMoveIngredientDown={(id) => moveIngredientWithin(group.id, id, 1)}
+		onMoveIngredientTo={(id, sectionId) => moveIngredientTo(group.id, id, sectionId)}
+	/>
+{/snippet}
+
 <Sheet.Root
 	onOpenChange={(open) => {
 		if (open) {
@@ -208,21 +231,7 @@
 		<div class="h-full overflow-y-auto px-4 py-2">
 			<div class="flex flex-col gap-3">
 				{#if groups[0]}
-					<IngredientBlock
-						group={groups[0]}
-						{recipeId}
-						{isSaving}
-						{editingId}
-						onEditStart={(id) => (editingId = id)}
-						onEditEnd={() => (editingId = null)}
-						{recipeSlug}
-						onItemsConsider={(items) => handleIngredientDnd(null, items, false)}
-						onItemsFinalize={(items) => handleIngredientDnd(null, items, true)}
-						moveTargets={namedGroups.map((group) => ({ id: group.id, name: group.heading! }))}
-						onMoveIngredientUp={(id) => moveIngredientWithin(null, id, -1)}
-						onMoveIngredientDown={(id) => moveIngredientWithin(null, id, 1)}
-						onMoveIngredientTo={(id, sectionId) => moveIngredientTo(null, id, sectionId)}
-					/>
+					{@render ingredientBlock(groups[0], 0)}
 				{/if}
 
 				<div
@@ -245,30 +254,7 @@
 							animate:flip={{ duration: 150 }}
 							aria-label={`Section ${group.heading}`}
 						>
-							<IngredientBlock
-								{group}
-								{recipeId}
-								{isSaving}
-								{editingId}
-								onEditStart={(id) => (editingId = id)}
-								onEditEnd={() => (editingId = null)}
-								{recipeSlug}
-								onItemsConsider={(items) => handleIngredientDnd(group.id, items, false)}
-								onItemsFinalize={(items) => handleIngredientDnd(group.id, items, true)}
-								canMoveSectionUp={index > 0}
-								canMoveSectionDown={index < namedGroups.length - 1}
-								onMoveSectionUp={() => moveSection(group.id!, -1)}
-								onMoveSectionDown={() => moveSection(group.id!, 1)}
-								moveTargets={groups
-									.filter(({ id }) => id !== group.id)
-									.map((target) => ({
-										id: target.id,
-										name: target.heading ?? 'Ungrouped'
-									}))}
-								onMoveIngredientUp={(id) => moveIngredientWithin(group.id, id, -1)}
-								onMoveIngredientDown={(id) => moveIngredientWithin(group.id, id, 1)}
-								onMoveIngredientTo={(id, sectionId) => moveIngredientTo(group.id, id, sectionId)}
-							/>
+							{@render ingredientBlock(group, index + 1)}
 						</div>
 					{/each}
 				</div>
