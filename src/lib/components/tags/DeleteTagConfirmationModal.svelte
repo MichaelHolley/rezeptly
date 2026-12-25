@@ -25,7 +25,8 @@
 	let targetTagId = $state<number | null>(null);
 	let errorMessage = $state<string | null>(null);
 
-	const targetTags = $derived((getAvailableTags().current ?? []).filter((t) => t.id !== tagId));
+	const tagsQuery = getAvailableTags();
+	const targetTags = $derived((tagsQuery.current ?? []).filter((t) => t.id !== tagId));
 	const canMigrate = $derived(recipeCount > 0 && targetTags.length > 0);
 	const targetOptions = $derived(
 		targetTags.map((t) => ({

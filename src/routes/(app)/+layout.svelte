@@ -2,13 +2,11 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { logout } from '#lib/api/auth/auth.remote.js';
-	import { getAvailableTags } from '#lib/api/tags/tags.remote.js';
 	import RezeptlyHeader from '#lib/components/common/navigation/RezeptlyHeaderComponent.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
 	import { reportError } from '#lib/shared/toast.js';
-	import { AvailableTagsStore } from '#lib/store/available-tags.svelte.js';
 	import { PermissionsStore } from '#lib/store/roles.svelte.js';
 	import type { LucideIcon } from '@lucide/svelte';
 	import FileTextIcon from '@lucide/svelte/icons/file-text';
@@ -20,13 +18,8 @@
 	import TagIcon from '@lucide/svelte/icons/tag';
 
 	let { children, data } = $props();
-	const availableTags = $derived(getAvailableTags());
 
 	let menuOpen = $state(false);
-
-	$effect(() => {
-		AvailableTagsStore.tags = availableTags.current || [];
-	});
 
 	type NavLink = { href: string; label: string; icon: LucideIcon };
 

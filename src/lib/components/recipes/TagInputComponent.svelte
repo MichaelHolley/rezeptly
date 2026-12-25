@@ -26,7 +26,8 @@
 
 	let tagInputValue = $state('');
 	const inputId = $derived(`tag-input-${category}`);
-	const availableTags = $derived(getAvailableTags().current ?? []);
+	const tagsQuery = getAvailableTags();
+	const availableTags = $derived(tagsQuery.current ?? []);
 
 	const normalizeTag = (value: string) => value.trim().toLowerCase();
 
