@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { getAvailableTags } from '#lib/api/tags/tags.remote.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import type { TagCategory } from '#lib/server/types.js';
-	import { AvailableTagsStore } from '#lib/store/available-tags.svelte.js';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import XIcon from '@lucide/svelte/icons/x';
 	import { SvelteSet } from 'svelte/reactivity';
@@ -10,24 +10,24 @@
 
 	let {
 		tags = $bindable(),
-		label = 'Tags',
-		placeholder = 'Enter a tag-name and confirm with Enter-Key',
+		label,
+		placeholder,
 		category,
-		inputId = 'tagsinput',
 		suggestedTags = []
 	}: {
 		tags: string[];
-		label?: string;
-		placeholder?: string;
-		category?: TagCategory;
-		inputId?: string;
+		label: string;
+		placeholder: string;
+		category: TagCategory;
 		suggestedTags?: string[];
 	} = $props();
 
 	const SUGGESTION_CAP = 3;
 
 	let tagInputValue = $state('');
-	const availableTags = $derived(AvailableTagsStore.tags);
+	const inputId = $derived(`tag-input-${category}`);
+	const tagsQuery = getAvailableTags();
+	const availableTags = $derived(tagsQuery.current ?? []);
 
 	const normalizeTag = (value: string) => value.trim().toLowerCase();
 
@@ -53,7 +53,7 @@
 			.filter((tag) => {
 				const normalized = normalizeTag(tag.name);
 				if (
-					(!category || tag.category === category) &&
+					tag.category === category &&
 					!selectedTags.has(normalized) &&
 					!suggested.has(normalized) &&
 					(!input || normalized.includes(input)) &&

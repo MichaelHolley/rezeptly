@@ -2,7 +2,6 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
 	import * as Popover from '#lib/components/ui/popover/index.js';
-	import { cn } from '#lib/utils.js';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import ChevronsUpDownIcon from '@lucide/svelte/icons/chevrons-up-down';
 	import XIcon from '@lucide/svelte/icons/x';
@@ -24,7 +23,6 @@
 	} = $props();
 
 	let open = $state(false);
-	let triggerRef = $state<HTMLButtonElement>(null!);
 
 	const selectedLabel = $derived(options.find((o) => o.value === value)?.label);
 	const clearableHasValue = $derived(clearable && value != null);
@@ -35,19 +33,17 @@
 	}
 </script>
 
-<InputGroup.Root class={cn('w-auto rounded-full')}>
+<InputGroup.Root class="w-auto rounded-full">
 	<Popover.Root bind:open>
 		<Popover.Trigger>
 			{#snippet child({ props })}
 				<Button
 					{...props}
-					bind:ref={triggerRef}
 					variant="ghost"
 					size="sm"
 					role="combobox"
-					aria-expanded={open}
 					aria-label={hideLabel ? label : undefined}
-					class={cn('rounded-full shadow-none hover:bg-transparent')}
+					class="rounded-full shadow-none hover:bg-transparent"
 				>
 					{#if !hideLabel}
 						{label}

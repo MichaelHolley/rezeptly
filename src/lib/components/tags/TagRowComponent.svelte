@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { updateTag } from '#lib/api/tags/tags.remote.js';
 	import FieldIssues from '#lib/components/common/FieldIssues.svelte';
+	import FormError from '#lib/components/common/FormError.svelte';
 	import SingleSelectComponent from '#lib/components/common/SingleSelectComponent.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -14,7 +15,7 @@
 	import { untrack } from 'svelte';
 	import DeleteTagConfirmationModal from './DeleteTagConfirmationModal.svelte';
 
-	const { tag }: { tag: TagWithUsage } = $props();
+	const { tag, tags }: { tag: TagWithUsage; tags: TagWithUsage[] } = $props();
 
 	const editForm = $derived(updateTag.for(tag.id));
 
@@ -63,7 +64,6 @@
 				<CheckIcon />
 			</Button>
 			<Button
-				type="button"
 				variant="secondary"
 				size="icon"
 				title="Cancel"
@@ -72,9 +72,7 @@
 			>
 				<XIcon />
 			</Button>
-			{#if errorMessage}
-				<p role="alert" class="w-full text-sm text-destructive">{errorMessage}</p>
-			{/if}
+			<FormError message={errorMessage} class="w-full" />
 		</form>
 	{:else}
 		<div class="flex flex-row items-center gap-2">
@@ -86,7 +84,12 @@
 			<Button variant="ghost" size="icon" title="Edit {tag.name}" onclick={() => (editing = true)}>
 				<PencilIcon />
 			</Button>
-			<DeleteTagConfirmationModal tagId={tag.id} tagName={tag.name} recipeCount={tag.recipeCount} />
+			<DeleteTagConfirmationModal
+				tagId={tag.id}
+				tagName={tag.name}
+				recipeCount={tag.recipeCount}
+				{tags}
+			/>
 		</div>
 	{/if}
 </li>

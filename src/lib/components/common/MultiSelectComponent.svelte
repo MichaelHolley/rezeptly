@@ -11,20 +11,17 @@
 		label,
 		options,
 		selected,
-		onchange,
-		clearable = false
+		onchange
 	}: {
 		label: string;
 		options: { value: V; label: string }[];
 		selected: V[];
 		onchange: (value: V[]) => void;
-		clearable?: boolean;
 	} = $props();
 
 	let open = $state(false);
-	let triggerRef = $state<HTMLButtonElement>(null!);
 
-	const showClear = $derived(clearable && selected.length > 0);
+	const hasSelection = $derived(selected.length > 0);
 
 	function toggle(value: V) {
 		const updated = selected.includes(value)
@@ -37,7 +34,7 @@
 <InputGroup.Root
 	class={cn(
 		'w-auto rounded-full',
-		selected.length > 0 ? 'border-orange-400 bg-orange-50 dark:bg-orange-950' : 'bg-background'
+		hasSelection ? 'border-orange-400 bg-orange-50 dark:bg-orange-950' : 'bg-background'
 	)}
 >
 	<Popover.Root bind:open>
@@ -45,19 +42,16 @@
 			{#snippet child({ props })}
 				<Button
 					{...props}
-					bind:ref={triggerRef}
 					variant="ghost"
 					size="sm"
 					role="combobox"
-					aria-expanded={open}
 					class={cn(
 						'rounded-full shadow-none hover:bg-transparent',
-						showClear && 'rounded-r-none',
-						selected.length > 0 && 'text-orange-700 dark:text-orange-300'
+						hasSelection && 'rounded-r-none text-orange-700 dark:text-orange-300'
 					)}
 				>
 					{label}
-					{#if selected.length > 0}
+					{#if hasSelection}
 						<span class="font-semibold">({selected.length})</span>
 					{/if}
 					<ChevronsUpDownIcon class="opacity-50" />
@@ -82,7 +76,7 @@
 		</Popover.Content>
 	</Popover.Root>
 
-	{#if showClear}
+	{#if hasSelection}
 		<InputGroup.Button
 			size="sm"
 			onclick={() => onchange([])}

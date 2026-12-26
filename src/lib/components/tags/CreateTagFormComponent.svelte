@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { createTag } from '#lib/api/tags/tags.remote.js';
 	import FieldIssues from '#lib/components/common/FieldIssues.svelte';
+	import FormError from '#lib/components/common/FormError.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import type { TagCategory } from '#lib/server/types.js';
 	import { toAppError } from '#lib/shared/error.js';
-	import { cn } from '#lib/utils.js';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 
-	const { category, class: className }: { category: TagCategory; class?: string } = $props();
+	const { category }: { category: TagCategory } = $props();
 
 	const form = $derived(createTag.for(category));
 
@@ -26,7 +26,7 @@
 			errorMessage = toAppError(error).message;
 		}
 	})}
-	class={cn('flex flex-row flex-wrap items-start gap-2', className)}
+	class="flex flex-row flex-wrap items-start gap-2"
 >
 	<div class="form-group flex-1">
 		<Input
@@ -41,7 +41,5 @@
 	<Button type="submit" size="icon" title="Add tag" disabled={!!form.pending}>
 		<PlusIcon />
 	</Button>
-	{#if errorMessage}
-		<p role="alert" class="w-full text-sm text-destructive">{errorMessage}</p>
-	{/if}
+	<FormError message={errorMessage} class="w-full" />
 </form>

@@ -9,7 +9,7 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import type { RecipeWithDetails, TagCategory } from '#lib/server/types.js';
 	import type { RecipeCourse } from '#lib/shared/course.js';
-	import { DURATION_BUCKETS, formatDuration } from '#lib/shared/duration.js';
+	import { DURATION_OPTIONS } from '#lib/shared/duration.js';
 	import { reportError } from '#lib/shared/toast.js';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import SparklesIcon from '@lucide/svelte/icons/sparkles';
@@ -23,24 +23,21 @@
 		onSave,
 		onCancel,
 		recipe
-	}: { recipe: RecipeWithDetails; onSave?: () => void; onCancel?: () => void } = $props();
+	}: { recipe: RecipeWithDetails; onSave: () => void; onCancel: () => void } = $props();
 
 	function getTagsByCategory(category: TagCategory): string[] {
 		return recipe.tags.filter((t) => t.category === category).map((t) => t.name);
 	}
 
-	let typeTags = $state(getTagsByCategory('type'));
-	let cuisineTags = $state(getTagsByCategory('cuisine'));
-	let nutritionTags = $state(getTagsByCategory('nutrition'));
-	let dietTags = $state(getTagsByCategory('diet'));
+	let tags = $state<Record<TagCategory, string[]>>({
+		type: getTagsByCategory('type'),
+		cuisine: getTagsByCategory('cuisine'),
+		nutrition: getTagsByCategory('nutrition'),
+		diet: getTagsByCategory('diet')
+	});
 	let durationMinutes = $state<number | null>(untrack(() => recipe.durationMinutes));
 	let course = $state<RecipeCourse | null>(untrack(() => recipe.course));
 	let suggestedTags = $state<Record<TagCategory, string[]> | null>(null);
-
-	const durationOptions = DURATION_BUCKETS.map((min) => ({
-		value: min,
-		label: formatDuration(min)!
-	}));
 
 	const hasIngredients = $derived(recipe.ingredientGroups.some(({ items }) => items.length > 0));
 
@@ -63,7 +60,7 @@
 	{...updateRecipeDetails.enhance(async ({ submit }) => {
 		try {
 			if (await submit()) {
-				onSave?.();
+				onSave();
 			}
 		} catch (error) {
 			reportError(error);
@@ -91,7 +88,7 @@
 	<div class="flex flex-row flex-wrap gap-2">
 		<SingleSelectComponent
 			label="Duration"
-			options={durationOptions}
+			options={DURATION_OPTIONS}
 			value={durationMinutes}
 			onchange={(v) => (durationMinutes = v)}
 		/>
@@ -109,7 +106,6 @@
 	{#if page.data.features.tagSuggestions}
 		<div class="mt-4 flex flex-row items-center gap-2">
 			<Button
-				type="button"
 				variant="outline"
 				class="border-ai text-ai hover:bg-ai/10 hover:text-ai"
 				onclick={handleSuggestTags}
@@ -117,7 +113,7 @@
 				title={!hasIngredients ? 'Add ingredients first to get tag suggestions' : undefined}
 			>
 				{#if suggestRecipeTags.pending}
-					<Spinner class="size-4" />
+					<Spinner />
 				{:else}
 					<SparklesIcon />
 				{/if}
@@ -129,31 +125,17 @@
 		</div>
 	{/if}
 	<CategoryTagInputComponent
-		bind:typeTags
-		bind:cuisineTags
-		bind:nutritionTags
-		bind:dietTags
+		bind:tags
+		fields={updateRecipeDetails.fields}
 		{suggestedTags}
 		class="mt-4"
 	/>
-	{#each typeTags as tag, i (tag)}
-		<input {...updateRecipeDetails.fields.tagType[i].as('hidden', tag)} />
-	{/each}
-	{#each cuisineTags as tag, i (tag)}
-		<input {...updateRecipeDetails.fields.tagCuisine[i].as('hidden', tag)} />
-	{/each}
-	{#each nutritionTags as tag, i (tag)}
-		<input {...updateRecipeDetails.fields.tagNutrition[i].as('hidden', tag)} />
-	{/each}
-	{#each dietTags as tag, i (tag)}
-		<input {...updateRecipeDetails.fields.tagDiet[i].as('hidden', tag)} />
-	{/each}
 	<div class="flex flex-row justify-end gap-2">
 		<Button
 			variant="secondary"
 			onclick={() => {
 				updateRecipeDetails.element?.reset();
-				onCancel?.();
+				onCancel();
 			}}
 			disabled={!!updateRecipeDetails.pending}
 		>

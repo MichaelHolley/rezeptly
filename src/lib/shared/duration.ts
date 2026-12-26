@@ -10,8 +10,7 @@ export const durationMinutesSchema = z
 		`Duration must be one of ${DURATION_BUCKETS.join(', ')} minutes`
 	);
 
-export function formatDuration(minutes: number | null | undefined): string | null {
-	if (minutes == null) return null;
+export function formatDuration(minutes: number): string {
 	switch (minutes) {
 		case 60:
 			return '1 h';
@@ -25,3 +24,8 @@ export function formatDuration(minutes: number | null | undefined): string | nul
 			return `${minutes} min`;
 	}
 }
+
+export const DURATION_OPTIONS = DURATION_BUCKETS.map((minutes) => ({
+	value: minutes,
+	label: formatDuration(minutes)
+}));

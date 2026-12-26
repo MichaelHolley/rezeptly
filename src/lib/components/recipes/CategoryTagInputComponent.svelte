@@ -1,22 +1,15 @@
 <script lang="ts">
+	import type { createRecipe } from '#lib/api/recipes/recipes.remote.js';
 	import type { TagCategory } from '#lib/server/types.js';
+	import { TAG_CATEGORY_CONFIG } from '#lib/shared/tags.js';
 	import TagInputComponent from './TagInputComponent.svelte';
 
-	let {
-		typeTags = $bindable([]),
-		cuisineTags = $bindable([]),
-		nutritionTags = $bindable([]),
-		dietTags = $bindable([]),
-		suggestedTags,
-		class: className
-	}: {
-		typeTags?: string[];
-		cuisineTags?: string[];
-		nutritionTags?: string[];
-		dietTags?: string[];
-		suggestedTags?: Record<TagCategory, string[]> | null;
-		class?: string;
-	} = $props();
+	const FIELD_NAMES = {
+		type: 'tagType',
+		cuisine: 'tagCuisine',
+		nutrition: 'tagNutrition',
+		diet: 'tagDiet'
+	} as const satisfies Record<TagCategory, string>;
 
 	const PLACEHOLDERS: Record<TagCategory, string> = {
 		type: 'e.g. Cake, Dessert, Pasta, Salad, Sauce …',
@@ -24,39 +17,31 @@
 		diet: 'e.g. Vegan, Chicken …',
 		nutrition: 'e.g. High protein, Low carb …'
 	};
+
+	let {
+		tags = $bindable(),
+		fields,
+		suggestedTags,
+		class: className
+	}: {
+		tags: Record<TagCategory, string[]>;
+		fields: Pick<typeof createRecipe.fields, (typeof FIELD_NAMES)[TagCategory]>;
+		suggestedTags?: Record<TagCategory, string[]> | null;
+		class?: string;
+	} = $props();
 </script>
 
 <div class="flex flex-col gap-4 {className}">
-	<TagInputComponent
-		label="Type"
-		placeholder={PLACEHOLDERS.type}
-		category="type"
-		inputId="tag-input-type"
-		bind:tags={typeTags}
-		suggestedTags={suggestedTags?.type}
-	/>
-	<TagInputComponent
-		label="Cuisine"
-		placeholder={PLACEHOLDERS.cuisine}
-		category="cuisine"
-		inputId="tag-input-cuisine"
-		bind:tags={cuisineTags}
-		suggestedTags={suggestedTags?.cuisine}
-	/>
-	<TagInputComponent
-		label="Nutrition"
-		placeholder={PLACEHOLDERS.nutrition}
-		category="nutrition"
-		inputId="tag-input-nutrition"
-		bind:tags={nutritionTags}
-		suggestedTags={suggestedTags?.nutrition}
-	/>
-	<TagInputComponent
-		label="Diet"
-		placeholder={PLACEHOLDERS.diet}
-		category="diet"
-		inputId="tag-input-diet"
-		bind:tags={dietTags}
-		suggestedTags={suggestedTags?.diet}
-	/>
+	{#each TAG_CATEGORY_CONFIG as { key, label } (key)}
+		<TagInputComponent
+			{label}
+			placeholder={PLACEHOLDERS[key]}
+			category={key}
+			bind:tags={tags[key]}
+			suggestedTags={suggestedTags?.[key]}
+		/>
+		{#each tags[key] as tag, i (tag)}
+			<input {...fields[FIELD_NAMES[key]][i].as('hidden', tag)} />
+		{/each}
+	{/each}
 </div>

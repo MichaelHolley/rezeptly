@@ -6,26 +6,9 @@ export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
 }
 
-export function sanitizeViewTransitionName(name: string | undefined): string | undefined {
-	if (!name) return undefined;
-
-	// Convert string to valid CSS identifier by:
-	// 1. Replacing any non-alphanumeric characters (including emojis) with hyphens
-	// 2. Ensuring it doesn't start with a digit or hyphen followed by digit
-	// 3. Collapsing multiple consecutive hyphens into one
-	const sanitized = name
-		.replace(/[^a-zA-Z0-9-_]/g, '-')
-		.replace(/^(\d)/, '_$1')
-		.replace(/^-(\d)/, '_$1')
-		.replace(/-+/g, '-')
-		.replace(/^-+|-+$/g, '');
-
-	return sanitized || 'tag';
-}
-
 export function viewTransition(name: string | undefined): Attachment<HTMLElement> {
 	return (node) => {
-		node.style.viewTransitionName = sanitizeViewTransitionName(name) ?? '';
+		node.style.viewTransitionName = name ? CSS.escape(name) : '';
 	};
 }
 

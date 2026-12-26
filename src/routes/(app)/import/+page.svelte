@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { importRecipeFromImage } from '#lib/api/recipes/recipes.remote.js';
+	import FormError from '#lib/components/common/FormError.svelte';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import BreadcrumbComponent from '#lib/components/common/navigation/BreadcrumbComponent.svelte';
 	import { toAppError } from '#lib/shared/error.js';
@@ -102,8 +103,6 @@
 			{/if}
 		</button>
 
-		{#if errorMessage}
-			<p class="text-sm text-red-600">{errorMessage}</p>
-		{/if}
+		<FormError message={errorMessage} />
 	{/if}
 </div>
