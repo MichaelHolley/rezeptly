@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { deleteTag, getAvailableTags } from '#lib/api/tags/tags.remote.js';
+	import { deleteTag } from '#lib/api/tags/tags.remote.js';
 	import FormError from '#lib/components/common/FormError.svelte';
 	import SingleSelectComponent from '#lib/components/common/SingleSelectComponent.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import type { Tag } from '#lib/server/types.js';
 	import { toAppError } from '#lib/shared/error.js';
 	import { getTagCategoryLabel } from '#lib/shared/tags.js';
 	import TrashIcon from '@lucide/svelte/icons/trash-2';
@@ -12,11 +13,13 @@
 	const {
 		tagId,
 		tagName,
-		recipeCount
+		recipeCount,
+		tags
 	}: {
 		tagId: number;
 		tagName: string;
 		recipeCount: number;
+		tags: Tag[];
 	} = $props();
 
 	const deleteForm = $derived(deleteTag.for(tagId));
@@ -25,8 +28,7 @@
 	let targetTagId = $state<number | null>(null);
 	let errorMessage = $state<string | null>(null);
 
-	const tagsQuery = getAvailableTags();
-	const targetTags = $derived((tagsQuery.current ?? []).filter((t) => t.id !== tagId));
+	const targetTags = $derived(tags.filter((t) => t.id !== tagId));
 	const canMigrate = $derived(recipeCount > 0 && targetTags.length > 0);
 	const targetOptions = $derived(
 		targetTags.map((t) => ({

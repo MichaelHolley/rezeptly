@@ -15,7 +15,7 @@
 	import { untrack } from 'svelte';
 	import DeleteTagConfirmationModal from './DeleteTagConfirmationModal.svelte';
 
-	const { tag }: { tag: TagWithUsage } = $props();
+	const { tag, tags }: { tag: TagWithUsage; tags: TagWithUsage[] } = $props();
 
 	const editForm = $derived(updateTag.for(tag.id));
 
@@ -84,7 +84,12 @@
 			<Button variant="ghost" size="icon" title="Edit {tag.name}" onclick={() => (editing = true)}>
 				<PencilIcon />
 			</Button>
-			<DeleteTagConfirmationModal tagId={tag.id} tagName={tag.name} recipeCount={tag.recipeCount} />
+			<DeleteTagConfirmationModal
+				tagId={tag.id}
+				tagName={tag.name}
+				recipeCount={tag.recipeCount}
+				{tags}
+			/>
 		</div>
 	{/if}
 </li>

@@ -33,7 +33,7 @@
 					{:else}
 						<ul>
 							{#each categoryTags as tag (tag.id)}
-								<TagRowComponent {tag} />
+								<TagRowComponent {tag} {tags} />
 							{/each}
 						</ul>
 					{/if}
