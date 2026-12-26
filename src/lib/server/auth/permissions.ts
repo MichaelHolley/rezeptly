@@ -5,24 +5,8 @@ import { throwNewPermissionError } from '../error';
 export const ADMIN_ROLE = 'admin';
 export type ROLE = typeof ADMIN_ROLE;
 
-export function getRoles() {
-	const { locals } = getRequestEvent();
-
-	if (!locals.roles) {
-		return undefined;
-	}
-
-	return locals.roles;
-}
-
 export function userCanWrite(): boolean {
-	const roles = getRoles();
-
-	if (roles === undefined) {
-		return false;
-	}
-
-	return roles.includes(ADMIN_ROLE);
+	return getRequestEvent().locals.roles.includes(ADMIN_ROLE);
 }
 
 export const adminQuery = <T>(fn: () => T) => {

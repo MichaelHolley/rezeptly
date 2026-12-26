@@ -21,7 +21,7 @@ Commands and Scripts are defined in the `package.json` file. Prefer scripts over
 ## Routing & Auth
 
 - **`(app)` scope**: All authenticated routes live in `src/routes/(app)/`. Put new authenticated routes there.
-- **Protected routes**: Add the pathname to `protectedRoutes` in `src/hooks.server.ts`. The `handleAuth` hook redirects unauthenticated visitors to `/auth?returnTo=…` before any load runs — do not re-check auth in a `+page.server.ts`.
+- **Protected routes**: Add the pathname to `protectedRoutes` in `src/hooks.server.ts`. The `handle` hook redirects unauthenticated visitors to `/auth?returnTo=…` before any load runs — do not re-check auth in a `+page.server.ts`.
 - **Shared route data**: `src/routes/(app)/+layout.server.ts` supplies `features` to every route in the scope. Pages inherit it through `data`, so a `+page.server.ts` that only re-exposes the same value is redundant.
 - **Write permission**: Build every mutation with `adminForm` / `adminCommand` and every admin-only read with `adminQuery` from `#lib/server/auth/permissions.ts`. ESLint bans `form` and `command` from `$app/server` elsewhere; only `#lib/api/auth/` (login, logout) is exempt. The hook checks authentication, not role.
 - **`/mcp` page**: Setup instructions for the MCP server, deliberately not linked from the app. Don't link it or remove it as unused.

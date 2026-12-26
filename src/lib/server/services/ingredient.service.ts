@@ -1,14 +1,8 @@
 import { error } from '@sveltejs/kit';
 import { and, asc, eq, isNull, max, sql } from 'drizzle-orm';
-import { db } from '../db';
+import { db, type Tx } from '../db';
 import { ingredientSections, ingredients, recipes } from '../db/schema';
-import type {
-	Ingredient,
-	IngredientId,
-	IngredientSection,
-	IngredientSectionId,
-	RecipeId
-} from '../types';
+import type { IngredientId, IngredientSectionId, RecipeId } from '../types';
 import {
 	groupIngredients,
 	ingredientNameGroups,
@@ -17,8 +11,6 @@ import {
 } from '#lib/shared/ingredients.js';
 import { listProposalIsStale } from '#lib/shared/recipe-assistant.js';
 import { validateIngredientHierarchy } from './util/validate-ingredient-hierarchy';
-
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 const ingredientOrder = [asc(ingredients.ingredientOrder), asc(ingredients.id)];
 
@@ -57,8 +49,8 @@ export const createIngredient = async (data: {
 	name: string;
 	recipeId: RecipeId;
 	sectionId: IngredientSectionId | null;
-}): Promise<Ingredient> => {
-	return db.transaction(async (tx) => {
+}): Promise<void> => {
+	await db.transaction(async (tx) => {
 		await lockRecipe(tx, data.recipeId);
 
 		if (data.sectionId !== null) {
@@ -79,11 +71,7 @@ export const createIngredient = async (data: {
 			.from(ingredients)
 			.where(and(eq(ingredients.recipeId, data.recipeId), sectionCondition(data.sectionId)));
 
-		const [created] = await tx
-			.insert(ingredients)
-			.values({ ...data, ingredientOrder: (position?.value ?? 0) + 1 })
-			.returning();
-		return created;
+		await tx.insert(ingredients).values({ ...data, ingredientOrder: (position?.value ?? 0) + 1 });
 	});
 };
 
@@ -91,14 +79,13 @@ export const updateIngredient = async (
 	recipeId: RecipeId,
 	id: IngredientId,
 	name: string
-): Promise<Ingredient> => {
+): Promise<void> => {
 	const [updated] = await db
 		.update(ingredients)
 		.set({ name })
 		.where(and(eq(ingredients.id, id), eq(ingredients.recipeId, recipeId)))
-		.returning();
+		.returning({ id: ingredients.id });
 	if (!updated) hierarchyError('The ingredient no longer exists.');
-	return updated;
 };
 
 export const deleteIngredient = async (recipeId: RecipeId, id: IngredientId): Promise<void> => {
@@ -109,21 +96,16 @@ export const deleteIngredient = async (recipeId: RecipeId, id: IngredientId): Pr
 	if (!deleted) hierarchyError('The ingredient no longer exists.');
 };
 
-export const createIngredientSection = async (
-	recipeId: RecipeId,
-	name: string
-): Promise<IngredientSection> => {
-	return db.transaction(async (tx) => {
+export const createIngredientSection = async (recipeId: RecipeId, name: string): Promise<void> => {
+	await db.transaction(async (tx) => {
 		await lockRecipe(tx, recipeId);
 		const [position] = await tx
 			.select({ value: max(ingredientSections.sectionOrder) })
 			.from(ingredientSections)
 			.where(eq(ingredientSections.recipeId, recipeId));
-		const [created] = await tx
+		await tx
 			.insert(ingredientSections)
-			.values({ recipeId, name, sectionOrder: (position?.value ?? 0) + 1 })
-			.returning();
-		return created;
+			.values({ recipeId, name, sectionOrder: (position?.value ?? 0) + 1 });
 	});
 };
 
@@ -131,14 +113,13 @@ export const renameIngredientSection = async (
 	recipeId: RecipeId,
 	sectionId: IngredientSectionId,
 	name: string
-): Promise<IngredientSection> => {
+): Promise<void> => {
 	const [updated] = await db
 		.update(ingredientSections)
 		.set({ name })
 		.where(and(eq(ingredientSections.id, sectionId), eq(ingredientSections.recipeId, recipeId)))
-		.returning();
+		.returning({ id: ingredientSections.id });
 	if (!updated) hierarchyError('The ingredient section no longer exists.');
-	return updated;
 };
 
 export const deleteIngredientSection = async (

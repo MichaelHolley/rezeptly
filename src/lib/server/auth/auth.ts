@@ -42,7 +42,7 @@ export function deleteSessionTokenCookie(event: RequestEvent) {
 export function generateSessionToken(): { token: string; expires: Date } {
 	const expires = new Date(Date.now() + SESSION_TOKEN_LIFETIME_IN_S * 1000);
 
-	const token = jwt.sign({ app: 'rezeptly', roles: [ADMIN_ROLE] }, JWT_SECRET, {
+	const token = jwt.sign({ roles: [ADMIN_ROLE] }, JWT_SECRET, {
 		expiresIn: `${SESSION_TOKEN_LIFETIME_IN_S}s`,
 		issuer: SESSION_ISSUER,
 		algorithm: SESSION_ALGORITHM

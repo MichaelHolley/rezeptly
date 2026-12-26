@@ -10,7 +10,7 @@ export function resolveTags(proposed: TagProposal[], existingTags: Tag[]): TagIn
 	const byKey = new Map(existingTags.map((tag) => [`${tag.category}::${tag.slug}`, tag]));
 
 	return proposed.flatMap((proposal) => {
-		const slug = generateSlug(proposal.name ?? '');
+		const slug = generateSlug(proposal.name);
 		if (!slug) return [];
 
 		const match = byKey.get(`${proposal.category}::${slug}`);

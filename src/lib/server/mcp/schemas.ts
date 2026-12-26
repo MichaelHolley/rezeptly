@@ -1,12 +1,11 @@
 import { COURSES } from '#lib/shared/course.js';
 import { TAG_CATEGORIES } from '#lib/shared/tags.js';
 import { z } from 'zod';
-import type { TagCategory } from '../types';
 
 export const tagSchema = z.object({
 	name: z.string(),
 	slug: z.string(),
-	category: z.enum(TAG_CATEGORIES as [TagCategory, ...TagCategory[]])
+	category: z.enum(TAG_CATEGORIES)
 });
 
 export const recipeSummarySchema = z.object({

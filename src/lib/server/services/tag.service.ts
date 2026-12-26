@@ -1,62 +1,39 @@
 import { error } from '@sveltejs/kit';
-import { and, asc, count, eq, ne, sql } from 'drizzle-orm';
-import { db } from '../db';
+import { and, asc, count, eq, ne, or, sql } from 'drizzle-orm';
+import { db, type Tx } from '../db';
 import { recipesToTags, tags } from '../db/schema';
-import type { Tag, TagId, TagInput } from '../types';
+import type { Tag, TagCategory, TagId, TagInput } from '../types';
 import { generateSlug } from './util/generate-slug';
 
 export type TagWithUsage = Tag & { recipeCount: number };
 
-export { TAG_CATEGORIES, TAG_CATEGORY_CONFIG } from '#lib/shared/tags.js';
+const tagKey = ({ category, slug }: { category: TagCategory; slug: string }) =>
+	`${category}::${slug}`;
 
-export async function upsertTags(
-	tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
-	inputs: TagInput[]
-): Promise<Tag[]> {
-	if (!inputs.length) return [];
-
-	// Deduplicate by category+slug (last one wins per category+slug pair)
-	const seen = new Map<string, TagInput>();
-	for (const t of inputs) {
-		const trimmedName = t.name.trim();
-		if (!trimmedName) continue;
-		const slug = generateSlug(trimmedName);
-		seen.set(`${t.category}::${slug}`, { name: trimmedName, category: t.category });
-	}
-
-	const uniqueInputs = [...seen.values()];
-	if (!uniqueInputs.length) return [];
-
-	const allTags: Tag[] = [];
-	for (const input of uniqueInputs) {
-		const slug = generateSlug(input.name);
+/** Creates the missing tags and returns all of them in input order; an existing tag keeps its stored name. */
+export async function upsertTags(tx: Tx, inputs: TagInput[]): Promise<Tag[]> {
+	const wanted = new Map<string, TagInput & { slug: string }>();
+	for (const input of inputs) {
+		const name = input.name.trim();
+		const slug = generateSlug(name);
 		if (!slug) continue;
 
-		// Find existing tag by slug + category match
-		const existingRows = await tx.select().from(tags).where(eq(tags.slug, slug));
-		const existing = existingRows.find((r) => r.category === input.category) ?? null;
-
-		if (existing) {
-			allTags.push(existing);
-		} else {
-			const [newTag] = await tx
-				.insert(tags)
-				.values({ name: input.name, slug, category: input.category })
-				.onConflictDoNothing()
-				.returning();
-
-			if (newTag) {
-				allTags.push(newTag);
-			} else {
-				// Race condition: another transaction inserted the same slug+category
-				const rows = await tx.select().from(tags).where(eq(tags.slug, slug));
-				const raceTag = rows.find((r) => r.category === input.category);
-				if (raceTag) allTags.push(raceTag);
-			}
-		}
+		const tag = { name, slug, category: input.category };
+		wanted.set(tagKey(tag), tag);
 	}
 
-	return allTags;
+	const values = [...wanted.values()];
+	if (!values.length) return [];
+
+	await tx.insert(tags).values(values).onConflictDoNothing();
+
+	const rows = await tx
+		.select()
+		.from(tags)
+		.where(or(...values.map((t) => and(eq(tags.slug, t.slug), eq(tags.category, t.category)))));
+
+	const keys = [...wanted.keys()];
+	return rows.sort((a, b) => keys.indexOf(tagKey(a)) - keys.indexOf(tagKey(b)));
 }
 
 export const getAllTags = async (): Promise<Tag[]> => {
@@ -114,31 +91,24 @@ const resolveSlug = async (input: TagInput, excludeTagId?: TagId): Promise<strin
 	return slug;
 };
 
-export const createTag = async (input: TagInput): Promise<Tag> => {
+export const createTag = async (input: TagInput): Promise<void> => {
 	const slug = await resolveSlug(input);
 
-	const [newTag] = await db
-		.insert(tags)
-		.values({ name: input.name.trim(), slug, category: input.category })
-		.returning();
-
-	return newTag;
+	await db.insert(tags).values({ name: input.name.trim(), slug, category: input.category });
 };
 
-export const updateTag = async (id: TagId, input: TagInput): Promise<Tag> => {
+export const updateTag = async (id: TagId, input: TagInput): Promise<void> => {
 	const slug = await resolveSlug(input, id);
 
 	const [updatedTag] = await db
 		.update(tags)
 		.set({ name: input.name.trim(), slug, category: input.category })
 		.where(eq(tags.id, id))
-		.returning();
+		.returning({ id: tags.id });
 
 	if (!updatedTag) {
 		error(404, `Tag with ID ${id} not found`, { code: 'NOT_FOUND' });
 	}
-
-	return updatedTag;
 };
 
 export const deleteTag = async (id: TagId, targetTagId?: TagId): Promise<void> => {

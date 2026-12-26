@@ -10,7 +10,6 @@ export const updateRecipeDetails = async ({
 	tagCuisine,
 	tagNutrition,
 	tagDiet,
-	imageUrl,
 	course,
 	durationMinutes
 }: UpdateRecipeDetailsInput) => {
@@ -19,7 +18,6 @@ export const updateRecipeDetails = async ({
 	const recipe = await recipeService.updateRecipe(recipeId, {
 		name,
 		description,
-		imageUrl,
 		course: course ?? null,
 		durationMinutes: durationMinutes ?? null,
 		tags: buildTagInputs({

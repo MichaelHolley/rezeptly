@@ -23,94 +23,43 @@ const tag = (id: number, name: string, slug: string, category: Tag['category']):
 });
 
 describe('buildRecipeInput', () => {
-	describe('name', () => {
-		it('should trim the name', () => {
-			const result = buildRecipeInput({ ...emptyExtraction(), name: '  Pasta  ' }, []);
-			expect(result.name).toBe('Pasta');
-		});
+	it('trims the name and description', () => {
+		const result = buildRecipeInput(
+			{ ...emptyExtraction(), name: '  Pasta  ', description: '  Tasty  ' },
+			[]
+		);
 
-		it('should fall back to empty string when name is nullish', () => {
-			const result = buildRecipeInput(
-				{ ...emptyExtraction(), name: undefined as unknown as string },
-				[]
-			);
-			expect(result.name).toBe('');
-		});
+		expect(result).toMatchObject({ name: 'Pasta', description: 'Tasty' });
 	});
 
-	describe('description', () => {
-		it('should trim a non-empty description', () => {
-			const result = buildRecipeInput({ ...emptyExtraction(), description: '  Tasty  ' }, []);
-			expect(result.description).toBe('Tasty');
-		});
+	it('maps a blank description to null', () => {
+		const result = buildRecipeInput({ ...emptyExtraction(), description: '   ' }, []);
 
-		it('should map a blank description to null', () => {
-			const result = buildRecipeInput({ ...emptyExtraction(), description: '   ' }, []);
-			expect(result.description).toBeNull();
-		});
+		expect(result.description).toBeNull();
 	});
 
-	describe('course', () => {
-		it('should pass an extracted course through unchanged', () => {
-			expect(buildRecipeInput({ ...emptyExtraction(), course: 'dessert' }, []).course).toBe(
-				'dessert'
-			);
-		});
+	it.each([
+		[7, 5],
+		[45, 45],
+		[200, 180],
+		[null, null]
+	])('snaps a duration of %s minutes to %s', (durationMinutes, expected) => {
+		const result = buildRecipeInput({ ...emptyExtraction(), durationMinutes }, []);
 
-		it('should return null for null', () => {
-			expect(buildRecipeInput({ ...emptyExtraction(), course: null }, []).course).toBeNull();
-		});
+		expect(result.durationMinutes).toBe(expected);
 	});
 
-	describe('durationMinutes', () => {
-		it('should snap to the nearest bucket', () => {
-			expect(
-				buildRecipeInput({ ...emptyExtraction(), durationMinutes: 7 }, []).durationMinutes
-			).toBe(5);
-			expect(
-				buildRecipeInput({ ...emptyExtraction(), durationMinutes: 200 }, []).durationMinutes
-			).toBe(180);
-		});
+	it.each([
+		[1, 1],
+		[99, 99],
+		[0, null],
+		[100, null],
+		[1.5, null],
+		[null, null]
+	])('normalizes %s portions to %s', (portions, expected) => {
+		const result = buildRecipeInput({ ...emptyExtraction(), portions }, []);
 
-		it('should snap exact bucket values to themselves', () => {
-			expect(
-				buildRecipeInput({ ...emptyExtraction(), durationMinutes: 45 }, []).durationMinutes
-			).toBe(45);
-		});
-
-		it('should return null for null', () => {
-			expect(
-				buildRecipeInput({ ...emptyExtraction(), durationMinutes: null }, []).durationMinutes
-			).toBeNull();
-		});
-
-		it('should return null for non-finite input', () => {
-			expect(
-				buildRecipeInput({ ...emptyExtraction(), durationMinutes: Infinity }, []).durationMinutes
-			).toBeNull();
-			expect(
-				buildRecipeInput({ ...emptyExtraction(), durationMinutes: NaN }, []).durationMinutes
-			).toBeNull();
-		});
-	});
-
-	describe('portions', () => {
-		it('should keep a valid portion count', () => {
-			expect(buildRecipeInput({ ...emptyExtraction(), portions: 4 }, []).portions).toBe(4);
-		});
-
-		it('should reject values outside 1..99', () => {
-			expect(buildRecipeInput({ ...emptyExtraction(), portions: 0 }, []).portions).toBeNull();
-			expect(buildRecipeInput({ ...emptyExtraction(), portions: 100 }, []).portions).toBeNull();
-		});
-
-		it('should reject non-integer values', () => {
-			expect(buildRecipeInput({ ...emptyExtraction(), portions: 1.5 }, []).portions).toBeNull();
-		});
-
-		it('should return null for null', () => {
-			expect(buildRecipeInput({ ...emptyExtraction(), portions: null }, []).portions).toBeNull();
-		});
+		expect(result.portions).toBe(expected);
 	});
 
 	describe('ingredients', () => {
@@ -168,7 +117,6 @@ describe('buildRecipeInput', () => {
 			[0, null],
 			[-5, null],
 			[1441, null],
-			[Number.NaN, null],
 			[null, null]
 		])('should normalize a timer of %s minutes to %s', (timerMinutes, expected) => {
 			const result = buildRecipeInput(

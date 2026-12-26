@@ -12,22 +12,16 @@ export const uploadRecipeImage = adminForm(uploadRecipeImageSchema, async ({ rec
 	const recipe = await recipeService.updateRecipe(recipeId, { imageUrl: url });
 
 	await getRecipeBySlug(recipe.slug).refresh();
-
-	return { url };
 });
 
 export const generateRecipeImage = adminCommand(recipeIdSchema, async (recipeId) => {
-	const { url, slug } = await generateRecipeImageAction(recipeId);
+	const { slug } = await generateRecipeImageAction(recipeId);
 
 	await getRecipeBySlug(slug).refresh();
-
-	return { url };
 });
 
 export const deleteRecipeImage = adminCommand(recipeIdSchema, async (recipeId) => {
 	const { slug } = await deleteRecipeImageAction(recipeId);
 
 	await getRecipeBySlug(slug).refresh();
-
-	return { success: true };
 });

@@ -7,67 +7,42 @@ import type { RequestHandler } from './$types';
 const ORPHAN_GRACE_PERIOD_MS = 24 * 60 * 60 * 1000;
 
 export const GET: RequestHandler = async ({ request }) => {
-	// Verify Vercel cron secret for security
 	const authHeader = request.headers.get('authorization');
 	if (authHeader !== `Bearer ${CRON_SECRET}`) {
 		console.error('Unauthorized cron request');
 		return new Response('Unauthorized', { status: 401 });
 	}
 
-	try {
-		const blobs = [];
-		let cursor: string | undefined;
-		do {
-			const page = await list({
-				token: BLOB_READ_WRITE_TOKEN,
-				prefix: `${BLOG_STORAGE_DIR.replace(/\/+$/, '')}/`,
-				cursor
-			});
-			blobs.push(...page.blobs);
-			cursor = page.hasMore ? page.cursor : undefined;
-		} while (cursor);
-
-		// Drafts must be included, otherwise their images count as orphaned and get deleted
-		const allRecipes = await getRecipesMetadata(undefined, undefined, { includeDrafts: true });
-		const dbImageUrls = new Set(allRecipes.map((r) => r.imageUrl).filter(Boolean) as string[]);
-
-		const orphanCutoff = Date.now() - ORPHAN_GRACE_PERIOD_MS;
-		const orphanedUrls = blobs
-			.filter((blob) => blob.uploadedAt.getTime() <= orphanCutoff && !dbImageUrls.has(blob.url))
-			.map((blob) => blob.url);
-
-		console.log(`Found ${orphanedUrls.length} orphaned images to clean up`);
-
-		// Delete orphaned images
-		const deletedUrls = [];
-		for (const url of orphanedUrls) {
-			try {
-				await deleteImage(url);
-				deletedUrls.push(url);
-				console.log(`Deleted orphaned image: ${url}`);
-			} catch (error) {
-				console.error(`Failed to delete ${url}:`, error);
-			}
-		}
-
-		console.log(`Cleanup complete: ${deletedUrls.length}/${orphanedUrls.length} images deleted`);
-
-		return Response.json({
-			success: true,
-			totalBlobs: blobs.length,
-			totalRecipeImages: dbImageUrls.size,
-			orphanedFound: orphanedUrls.length,
-			deleted: deletedUrls.length,
-			deletedUrls
+	const blobs = [];
+	let cursor: string | undefined;
+	do {
+		const page = await list({
+			token: BLOB_READ_WRITE_TOKEN,
+			prefix: `${BLOG_STORAGE_DIR.replace(/\/+$/, '')}/`,
+			cursor
 		});
-	} catch (error) {
-		console.error('Error during image cleanup:', error);
-		return Response.json(
-			{
-				success: false,
-				error: error instanceof Error ? error.message : 'Unknown error'
-			},
-			{ status: 500 }
-		);
+		blobs.push(...page.blobs);
+		cursor = page.hasMore ? page.cursor : undefined;
+	} while (cursor);
+
+	// Drafts must be included, otherwise their images count as orphaned and get deleted
+	const allRecipes = await getRecipesMetadata(undefined, undefined, { includeDrafts: true });
+	const dbImageUrls = new Set(allRecipes.map((recipe) => recipe.imageUrl));
+
+	const orphanCutoff = Date.now() - ORPHAN_GRACE_PERIOD_MS;
+	const orphans = blobs.filter(
+		(blob) => blob.uploadedAt.getTime() <= orphanCutoff && !dbImageUrls.has(blob.url)
+	);
+
+	console.log(`Found ${orphans.length} orphaned images to clean up`);
+
+	for (const { url } of orphans) {
+		try {
+			await deleteImage(url);
+		} catch (error) {
+			console.error(`Failed to delete ${url}:`, error);
+		}
 	}
+
+	return new Response('OK');
 };

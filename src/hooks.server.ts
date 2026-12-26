@@ -7,14 +7,15 @@ import {
 	sessionCookieName
 } from '#lib/server/auth/auth.js';
 import type { ROLE } from '#lib/server/auth/permissions.js';
-import { sequence, type Handle, type HandleServerError } from '@sveltejs/kit/hooks';
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import jwt from 'jsonwebtoken';
 
 const protectedRoutes = ['/create', '/drafts', '/import', '/tags'];
 
-const handleAuth: Handle = async ({ event, resolve }) => {
+export const handle: Handle = async ({ event, resolve }) => {
 	const sessionToken = event.cookies.get(sessionCookieName);
 	let authenticated = false;
+	event.locals.roles = [];
 
 	if (sessionToken) {
 		try {
@@ -36,8 +37,6 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 
 	return await resolve(event);
 };
-
-export const handle: Handle = sequence(handleAuth);
 
 export const handleError: HandleServerError = ({ kind, error }) => {
 	if (kind === 'app') return error;

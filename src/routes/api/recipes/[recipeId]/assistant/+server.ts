@@ -7,7 +7,7 @@ import { z } from 'zod';
 const requestSchema = z.object({ messages: z.array(z.unknown()).min(1).max(30) });
 
 export const POST: RequestHandler = async ({ params, request, locals }) => {
-	if (!locals.roles?.includes('admin')) {
+	if (!locals.roles.includes('admin')) {
 		error(403, 'You cannot use the recipe assistant.', { code: 'PERMISSION_DENIED' });
 	}
 	if (!aiEnabled()) {

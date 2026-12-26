@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const event = vi.hoisted(() => ({ locals: { roles: undefined as string[] | undefined } }));
+const event = vi.hoisted(() => ({ locals: { roles: [] as string[] } }));
 
 type Handler = (...args: unknown[]) => unknown;
 type Registration = { factoryArgs: unknown[]; handler: Handler };
@@ -21,7 +21,7 @@ vi.mock('$app/server', () => {
 
 const { adminCommand, adminForm, adminQuery } = await import('./permissions');
 
-const nonAdminRoles: [string[] | undefined][] = [[undefined], [[]], [['guest']]];
+const nonAdminRoles: [string[]][] = [[[]], [['guest']]];
 
 describe.each([
 	['adminForm', adminForm],

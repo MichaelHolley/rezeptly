@@ -1,23 +1,22 @@
-import type { TagCategory } from '#lib/server/types.js';
+const TAG_CATEGORY_LABELS = {
+	type: 'Type',
+	cuisine: 'Cuisine',
+	nutrition: 'Nutrition',
+	diet: 'Diet'
+};
 
-export interface TagCategoryOption {
-	key: TagCategory;
-	label: string;
-}
+export type TagCategory = keyof typeof TAG_CATEGORY_LABELS;
 
-export const TAG_CATEGORY_CONFIG: TagCategoryOption[] = [
-	{ key: 'type', label: 'Type' },
-	{ key: 'cuisine', label: 'Cuisine' },
-	{ key: 'nutrition', label: 'Nutrition' },
-	{ key: 'diet', label: 'Diet' }
-];
+export const TAG_CATEGORIES = Object.keys(TAG_CATEGORY_LABELS) as [TagCategory, ...TagCategory[]];
 
-export const TAG_CATEGORIES: TagCategory[] = TAG_CATEGORY_CONFIG.map((c) => c.key);
+export const TAG_CATEGORY_CONFIG = TAG_CATEGORIES.map((key) => ({
+	key,
+	label: TAG_CATEGORY_LABELS[key]
+}));
 
 export const TAG_CATEGORY_SELECT_OPTIONS = TAG_CATEGORY_CONFIG.map(({ key, label }) => ({
 	value: key,
 	label
 }));
 
-export const getTagCategoryLabel = (category: TagCategory): string =>
-	TAG_CATEGORY_CONFIG.find((c) => c.key === category)?.label ?? category;
+export const getTagCategoryLabel = (category: TagCategory): string => TAG_CATEGORY_LABELS[category];
