@@ -30,7 +30,8 @@
 		onMoveUp,
 		onMoveDown,
 		onMoveTo,
-		disabled = false
+		disabled = false,
+		reorderLocked
 	}: {
 		ingredient: Ingredient;
 		recipeId: number;
@@ -45,6 +46,7 @@
 		onMoveDown: () => void;
 		onMoveTo: (sectionId: number | null) => void;
 		disabled?: boolean;
+		reorderLocked: boolean;
 	} = $props();
 
 	const editForm = $derived(editIngredient.for(ingredient.id));
@@ -79,7 +81,7 @@
 		use:dragHandle
 		class="cursor-grab rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50"
 		aria-label={`Drag ${ingredient.name}`}
-		{disabled}
+		disabled={reorderLocked}
 	>
 		<GripVerticalIcon />
 	</button>
@@ -141,7 +143,7 @@
 			<DropdownMenu.Trigger
 				class={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
 				aria-label={`Move ${ingredient.name}`}
-				{disabled}
+				disabled={reorderLocked}
 			>
 				<MoreHorizontalIcon />
 			</DropdownMenu.Trigger>

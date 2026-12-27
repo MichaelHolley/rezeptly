@@ -28,6 +28,8 @@
 		recipeId,
 		recipeSlug,
 		isSaving,
+		reorderLocked,
+		trackAdd,
 		editingId,
 		onEditStart,
 		onEditEnd,
@@ -45,6 +47,8 @@
 		recipeId: number;
 		recipeSlug: string;
 		isSaving: boolean;
+		reorderLocked: boolean;
+		trackAdd: (add: () => Promise<boolean>) => Promise<boolean>;
 		editingId: number | null;
 		onEditStart: (id: number) => void;
 		onEditEnd: () => void;
@@ -65,6 +69,11 @@
 	let sectionInputRef = $state<HTMLInputElement | null>(null);
 	let sectionEditValue = $state(untrack(() => group.heading ?? ''));
 	let isEditingSection = $state(false);
+
+	/** Submitting disables the input, which drops focus to the body unless the user moved on. */
+	function refocusInput() {
+		if (document.activeElement === document.body) inputRef?.focus();
+	}
 
 	function editSection() {
 		sectionEditValue = group.heading ?? '';
@@ -89,7 +98,7 @@
 				use:dragHandle
 				class="cursor-grab rounded p-2 text-muted-foreground hover:text-foreground focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50"
 				aria-label={`Drag section ${group.heading}`}
-				disabled={isSaving}
+				disabled={reorderLocked}
 			>
 				<GripVerticalIcon />
 			</button>
@@ -153,7 +162,7 @@
 					<DropdownMenu.Trigger
 						class={buttonVariants({ variant: 'ghost', size: 'icon' })}
 						aria-label={`Move section ${group.heading}`}
-						disabled={isSaving}
+						disabled={reorderLocked}
 					>
 						<MoreHorizontalIcon />
 					</DropdownMenu.Trigger>
@@ -172,7 +181,7 @@
 					variant="secondary"
 					size="icon"
 					title="Delete section"
-					disabled={isSaving}
+					disabled={reorderLocked}
 					onclick={async () => {
 						try {
 							await removeIngredientSection({ recipeId, sectionId: group.id! });
@@ -190,9 +199,9 @@
 	<form
 		{...addForm.enhance(async (form) => {
 			try {
-				if (await form.submit()) {
+				if (await trackAdd(() => form.submit())) {
 					form.element.reset();
-					setTimeout(() => inputRef?.focus(), 50);
+					setTimeout(refocusInput, 50);
 				}
 			} catch (error) {
 				reportError(error);
@@ -232,7 +241,7 @@
 			flipDurationMs: 150,
 			delayTouchStart: true,
 			dropTargetStyle: { outline: '2px solid oklch(70.5% 0.213 47.604 / 0.5)' },
-			dragDisabled: isSaving
+			dragDisabled: reorderLocked
 		}}
 		onconsider={(event) => onDrag(event.detail.items, false)}
 		onfinalize={(event) => onDrag(event.detail.items, true)}
@@ -254,6 +263,7 @@
 					onMoveDown={() => onMoveIngredientDown(ingredient.id)}
 					onMoveTo={(sectionId) => onMoveIngredientTo(ingredient.id, sectionId)}
 					disabled={isSaving}
+					{reorderLocked}
 				/>
 				{#if index !== group.items.length - 1}<Separator class="mt-2" />{/if}
 			</div>

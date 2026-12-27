@@ -68,7 +68,9 @@ test('groups and reorders ingredients', async ({ page }) => {
 	const doughItems = dough.getByTitle('Edit ingredient', { exact: true });
 	await expect(doughItems).toHaveText(['Water', 'Flour']);
 
-	await dragBelow(page, dough.getByLabel('Drag Water'), dough.getByLabel('Drag Flour'));
+	await dragBelow(page, dough.getByLabel('Drag Water'), dough.getByLabel('Drag Flour'), () =>
+		expect(doughItems).toHaveText(['Flour', 'Water'])
+	);
 	await expect(page.getByText('Ingredient order saved.')).toBeAttached();
 	await expect(doughItems).toHaveText(['Flour', 'Water']);
 

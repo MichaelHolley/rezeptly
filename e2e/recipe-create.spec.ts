@@ -30,7 +30,7 @@ test('publishes a draft and unpublishes it again', async ({ page }) => {
 
 	await page.goto(`/${slug}`);
 	await page.getByRole('button', { name: 'Unpublish' }).click();
-	await expect(page.getByRole('button', { name: 'Publish' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Publish', exact: true })).toBeVisible();
 
 	await page.goto('/');
 	await expect(page.getByText(name)).toHaveCount(0);
