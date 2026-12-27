@@ -1,6 +1,8 @@
 <script lang="ts">
 	import {
 		addIngredientSection,
+		removeIngredient,
+		removeIngredientSection,
 		reorderIngredientHierarchy
 	} from '#lib/api/ingredients/ingredients.remote.js';
 	import { getRecipeBySlug, updateRecipePortions } from '#lib/api/recipes/recipes.remote.js';
@@ -36,6 +38,7 @@
 	let draftPortions = $state(untrack(() => portions));
 	let dragGroups = $state.raw<IngredientGroup[] | null>(null);
 	let editingId = $state<number | null>(null);
+	let pendingAdds = $state(0);
 	let announcement = $state('');
 	let persistTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -43,6 +46,15 @@
 	const namedGroups = $derived(groups.slice(1));
 	const isSaving = $derived(reorderIngredientHierarchy.pending > 0);
 	const sectionForm = $derived(addIngredientSection.for(recipeId));
+
+	/** A reorder sends the whole list, so the server rejects it if an add or delete lands in between. */
+	const reorderLocked = $derived(
+		isSaving ||
+			pendingAdds > 0 ||
+			sectionForm.pending > 0 ||
+			removeIngredient.pending > 0 ||
+			removeIngredientSection.pending > 0
+	);
 
 	const savePortions = useDebounce(
 		(value: number | null) => updateRecipePortions({ recipeId, portions: value }),
@@ -55,6 +67,15 @@
 			draftPortions = portions;
 			reportError(error);
 		});
+	}
+
+	async function trackAdd(add: () => Promise<boolean>) {
+		pendingAdds += 1;
+		try {
+			return await add();
+		} finally {
+			pendingAdds -= 1;
+		}
 	}
 
 	function swap<T>(items: T[], from: number, to: number): T[] {
@@ -109,7 +130,7 @@
 	function moveSection(groupId: number, direction: -1 | 1) {
 		const index = groups.findIndex(({ id }) => id === groupId);
 		const target = index + direction;
-		if (isSaving || index < 1 || target < 1 || target >= groups.length) return;
+		if (reorderLocked || index < 1 || target < 1 || target >= groups.length) return;
 		void persist(
 			swap(groups, index, target),
 			`${groups[index].heading} moved ${direction < 0 ? 'up' : 'down'}.`
@@ -120,7 +141,7 @@
 		const items = groups.find(({ id }) => id === groupId)?.items ?? [];
 		const index = items.findIndex(({ id }) => id === ingredientId);
 		const target = index + direction;
-		if (isSaving || index < 0 || target < 0 || target >= items.length) return;
+		if (reorderLocked || index < 0 || target < 0 || target >= items.length) return;
 		void persist(
 			withItems(groupId, swap(items, index, target)),
 			`${items[index].name} moved ${direction < 0 ? 'up' : 'down'}.`
@@ -135,7 +156,7 @@
 		const source = groups.find(({ id }) => id === groupId);
 		const target = groups.find(({ id }) => id === targetGroupId);
 		const ingredient = source?.items.find(({ id }) => id === ingredientId);
-		if (isSaving || !source || !target || !ingredient || source === target) return;
+		if (reorderLocked || !source || !target || !ingredient || source === target) return;
 		const next = groups.map((group) => {
 			if (group === source)
 				return { ...group, items: group.items.filter((item) => item !== ingredient) };
@@ -151,6 +172,8 @@
 		{group}
 		{recipeId}
 		{isSaving}
+		{reorderLocked}
+		{trackAdd}
 		{editingId}
 		onEditStart={(id) => (editingId = id)}
 		onEditEnd={() => (editingId = null)}
@@ -242,7 +265,7 @@
 						flipDurationMs: 150,
 						delayTouchStart: true,
 						dropTargetStyle: { outline: '2px solid oklch(70.5% 0.213 47.604 / 0.5)' },
-						dragDisabled: isSaving
+						dragDisabled: reorderLocked
 					}}
 					onconsider={(event) => handleSectionDnd(event, false)}
 					onfinalize={(event) => handleSectionDnd(event, true)}
