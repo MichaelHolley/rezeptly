@@ -70,6 +70,11 @@
 	let sectionEditValue = $state(untrack(() => group.heading ?? ''));
 	let isEditingSection = $state(false);
 
+	/** Submitting disables the input, which drops focus to the body unless the user moved on. */
+	function refocusInput() {
+		if (document.activeElement === document.body) inputRef?.focus();
+	}
+
 	function editSection() {
 		sectionEditValue = group.heading ?? '';
 		isEditingSection = true;
@@ -196,7 +201,7 @@
 			try {
 				if (await trackAdd(() => form.submit())) {
 					form.element.reset();
-					setTimeout(() => inputRef?.focus(), 50);
+					setTimeout(refocusInput, 50);
 				}
 			} catch (error) {
 				reportError(error);
