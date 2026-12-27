@@ -33,10 +33,20 @@ export async function createRecipe(
 	return new URL(page.url()).pathname.slice(1);
 }
 
-/** svelte-dnd-action ignores Playwright's single-jump `dragTo`; it needs gradual pointer moves. */
-export async function dragBelow(page: Page, source: Locator, target: Locator) {
+/**
+ * svelte-dnd-action ignores Playwright's single-jump `dragTo`; it needs gradual pointer moves.
+ * `beforeDrop` runs while the item is held, to wait for the list to show the new order.
+ */
+export async function dragBelow(
+	page: Page,
+	source: Locator,
+	target: Locator,
+	beforeDrop: () => Promise<void>
+) {
 	// Raw mouse events skip actionability checks; handles stay disabled while a save runs.
 	await expect(source).toBeEnabled();
+	// Near the edge of the list, dragging auto-scrolls it and the measured positions go stale.
+	await source.evaluate((element) => element.scrollIntoView({ block: 'center' }));
 	await source.hover();
 	const from = (await source.boundingBox())!;
 	const to = (await target.boundingBox())!;
@@ -49,5 +59,7 @@ export async function dragBelow(page: Page, source: Locator, target: Locator) {
 		await page.mouse.move(x, startY + ((endY - startY) * step) / 10);
 		await page.waitForTimeout(50);
 	}
+
+	await beforeDrop();
 	await page.mouse.up();
 }
